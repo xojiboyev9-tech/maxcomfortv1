@@ -1,0 +1,395 @@
+"""
+Comprehensive automated tests for MAXCOMFORT SPORTSWEAR:
+- Storefront catalog, live search/filter/sort, stock & size controls
+- MAX10 10% promo code & Click/Payme/Naqd checkout + stock decrement/restore
+- Telegram WebApp initData HMAC-SHA256 verification (valid, tampered, expired)
+- Super Admin login (admin/1234 & ADMIN_IDS auto-login)
+- Staff RBAC persistence in SQLite staff table
+- Strict HTTP 403 blocking for Staff on Stats, Audit, Orders, Settings, Reset, Staff & Product Delete
+- Audit Journal recording every Staff & Super Admin product creation/modification
+- Device image upload & Telegram Bot order status notifications
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+from pathlib import Path
+from typing import Dict
+from urllib.parse import urlencode
+
+import pytest
+from fastapi.testclient import TestClient
+
+import db
+import server
+import telegram_bot
+
+TEST_BOT_TOKEN = "999888777:AAFakeTestTokenForHMACVerification12345"
+SUPER_ADMIN_TG_ID = 111111
+STAFF_TG_ID = 222222
+CUSTOMER_TG_ID = 333333
+
+
+def make_telegram_init_data(
+    user_id: int,
+    first_name: str = "Test",
+    username: str = "testuser",
+    *,
+    bot_token: str = TEST_BOT_TOKEN,
+    auth_date: int | None = None,
+    tamper_hash: bool = False,
+) -> str:
+    payload: Dict[str, str] = {
+        "auth_date": str(auth_date if auth_date is not None else int(time.time())),
+        "query_id": "AAHdF6IQAAAAAN0XohDhrOrc",
+        "user": json.dumps(
+            {
+                "id": user_id,
+                "first_name": first_name,
+                "last_name": "Uz",
+                "username": username,
+                "language_code": "uz",
+            },
+            separators=(",", ":"),
+        ),
+    }
+    data_check_string = "\n".join(f"{k}={payload[k]}" for k in sorted(payload.keys()))
+    secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
+    calc_hash = hmac.new(
+        secret_key, data_check_string.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    payload["hash"] = ("0" * 64) if tamper_hash else calc_hash
+    return urlencode(payload)
+
+
+@pytest.fixture()
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    db_file = tmp_path / "test_maxcomfort.db"
+    upload_dir = tmp_path / "uploads"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.setenv("DB_PATH", str(db_file))
+    monkeypatch.setenv("BOT_TOKEN", TEST_BOT_TOKEN)
+    monkeypatch.setenv("ADMIN_IDS", str(SUPER_ADMIN_TG_ID))
+    monkeypatch.setenv("ADMIN_USERNAME", "admin")
+    monkeypatch.setenv("ADMIN_PASSWORD", "1234")
+    monkeypatch.setenv("SECRET_KEY", "test-secret-key-maxcomfort")
+    monkeypatch.setattr(server, "UPLOAD_DIR", upload_dir)
+
+    sent_messages = []
+
+    async def fake_send_telegram_message(chat_id: int, text: str) -> bool:
+        sent_messages.append({"chat_id": chat_id, "text": text})
+        return True
+
+    monkeypatch.setattr(server, "send_telegram_message", fake_send_telegram_message)
+
+    db.init_db()
+    with TestClient(server.app) as test_client:
+        test_client.sent_messages = sent_messages  # type: ignore[attr-defined]
+        yield test_client
+
+
+def test_storefront_html_and_bootstrap(client: TestClient):
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "#0A1D3D" in res.text
+    assert "MAXCOMFORT" in res.text
+    assert "MAX10" in res.text
+
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+
+    boot = client.get("/api/store/bootstrap")
+    assert boot.status_code == 200
+    data = boot.json()
+    assert len(data["products"]) == 10
+    assert data["settings"]["promo_code"] == "MAX10"
+
+
+def test_search_filter_sort_products(client: TestClient):
+    res = client.get("/api/products", params={"q": "Velocity"})
+    assert res.status_code == 200
+    prods = res.json()["products"]
+    assert len(prods) == 1
+    assert "Velocity" in prods[0]["title"]
+
+    res_cat = client.get("/api/products", params={"category": "Aksessuarlar", "sort": "price_asc"})
+    assert res_cat.status_code == 200
+    acc = res_cat.json()["products"]
+    assert len(acc) >= 2
+    assert all(p["category"] == "Aksessuarlar" for p in acc)
+    assert acc[0]["price"] <= acc[-1]["price"]
+
+
+def test_promo_max10_and_order_stock_lifecycle(client: TestClient):
+    # Validate MAX10
+    valid = client.post("/api/promo/validate", json={"code": "max10", "subtotal": 1000000})
+    assert valid.status_code == 200
+    assert valid.json()["valid"] is True
+    assert valid.json()["discount_percent"] == 10
+    assert valid.json()["discount_amount"] == 100000
+
+    invalid = client.post("/api/promo/validate", json={"code": "WRONG", "subtotal": 1000000})
+    assert invalid.status_code == 200
+    assert invalid.json()["valid"] is False
+
+    # Check initial stock of product #1 size 42 (6 units) and size 44 (0 units)
+    p1 = client.get("/api/products/1").json()["product"]
+    initial_42 = p1["sizes"]["42"]
+    assert initial_42 == 6
+    assert p1["sizes"]["44"] == 0
+
+    # Out-of-stock size should fail
+    cust_init = make_telegram_init_data(CUSTOMER_TG_ID, "Mijoz", "mijoz_uz")
+    bad_order = client.post(
+        "/api/orders",
+        headers={"X-Telegram-Init-Data": cust_init},
+        json={
+            "customer_name": "Olimjon",
+            "customer_phone": "+998 90 555 44 33",
+            "delivery_address": "Toshkent, Chilonzor 1",
+            "payment_method": "Click",
+            "promo_code": "MAX10",
+            "items": [{"product_id": 1, "size": "44", "qty": 1}],
+        },
+    )
+    assert bad_order.status_code == 400
+
+    # Valid order with MAX10 & Click
+    good_order = client.post(
+        "/api/orders",
+        headers={"X-Telegram-Init-Data": cust_init},
+        json={
+            "customer_name": "Olimjon",
+            "customer_phone": "+998 90 555 44 33",
+            "delivery_address": "Toshkent, Chilonzor 1",
+            "payment_method": "Click",
+            "promo_code": "MAX10",
+            "items": [{"product_id": 1, "size": "42", "qty": 2}],
+        },
+    )
+    assert good_order.status_code == 201
+    order = good_order.json()["order"]
+    assert order["promo_code"] == "MAX10"
+    assert order["subtotal"] == p1["price"] * 2
+    assert order["discount_amount"] == int(round(order["subtotal"] * 0.10))
+    assert order["delivery_fee"] == 0  # >= 1,000,000 UZS
+    assert order["total_amount"] == order["subtotal"] - order["discount_amount"]
+    assert order["telegram_user_id"] == CUSTOMER_TG_ID
+
+    # Stock decremented
+    p1_after = client.get("/api/products/1").json()["product"]
+    assert p1_after["sizes"]["42"] == initial_42 - 2
+
+    # Customer sees their order in My Orders via Telegram initData
+    my_orders = client.get("/api/orders/my", headers={"X-Telegram-Init-Data": cust_init})
+    assert my_orders.status_code == 200
+    assert any(o["order_code"] == order["order_code"] for o in my_orders.json()["orders"])
+
+    # Super Admin cancels the order -> customer notified via Telegram Bot AND stock restored!
+    admin_init = make_telegram_init_data(SUPER_ADMIN_TG_ID, "Boss", "boss_admin")
+    cancel_res = client.patch(
+        f"/api/admin/orders/{order['id']}/status",
+        headers={"X-Telegram-Init-Data": admin_init},
+        json={"status": "Bekor qilindi"},
+    )
+    assert cancel_res.status_code == 200
+    assert cancel_res.json()["notified"] is True
+    assert any(
+        m["chat_id"] == CUSTOMER_TG_ID and "Bekor qilindi" in m["text"]
+        for m in client.sent_messages  # type: ignore[attr-defined]
+    )
+
+    p1_restored = client.get("/api/products/1").json()["product"]
+    assert p1_restored["sizes"]["42"] == initial_42
+
+
+def test_telegram_hmac_security(client: TestClient):
+    # Tampered hash must return 401
+    tampered = make_telegram_init_data(SUPER_ADMIN_TG_ID, tamper_hash=True)
+    res_tampered = client.get("/api/auth/me", headers={"X-Telegram-Init-Data": tampered})
+    assert res_tampered.status_code == 401
+
+    res_stats_tampered = client.get("/api/admin/stats", headers={"X-Telegram-Init-Data": tampered})
+    assert res_stats_tampered.status_code == 401
+
+    # Expired auth_date must return 401
+    expired = make_telegram_init_data(SUPER_ADMIN_TG_ID, auth_date=int(time.time()) - 200000)
+    res_expired = client.get("/api/admin/stats", headers={"X-Telegram-Init-Data": expired})
+    assert res_expired.status_code == 401
+
+    # Valid Super Admin via ADMIN_IDS auto-login
+    valid_admin = make_telegram_init_data(SUPER_ADMIN_TG_ID, "Bosh", "super_uz")
+    me = client.get("/api/auth/me", headers={"X-Telegram-Init-Data": valid_admin})
+    assert me.status_code == 200
+    assert me.json()["role"] == "super_admin"
+    assert me.json()["permissions"]["can_manage_staff"] is True
+
+
+def test_admin_login_and_strict_staff_rbac_403_and_audit(client: TestClient):
+    # Wrong password rejected
+    bad_login = client.post("/api/auth/login", json={"username": "admin", "password": "wrong"})
+    assert bad_login.status_code == 401
+
+    # Default admin / 1234 login succeeds
+    login = client.post("/api/auth/login", json={"username": "admin", "password": "1234"})
+    assert login.status_code == 200
+    token = login.json()["token"]
+    admin_headers = {"Authorization": f"Bearer {token}"}
+
+    # 1. Super Admin adds Staff member into SQLite staff table
+    add_staff = client.post(
+        "/api/admin/staff",
+        headers=admin_headers,
+        json={"telegram_id": STAFF_TG_ID, "name": "Azizbek Xodim", "position": "Ombor menejeri"},
+    )
+    assert add_staff.status_code == 201
+    staff_id = add_staff.json()["staff"]["id"]
+
+    # Duplicate staff Telegram ID rejected
+    dup_staff = client.post(
+        "/api/admin/staff",
+        headers=admin_headers,
+        json={"telegram_id": STAFF_TG_ID, "name": "Azizbek Duplicate"},
+    )
+    assert dup_staff.status_code == 400
+
+    # 2. Staff opens Mini App -> automatically recognized via verified Telegram initData HMAC
+    staff_init = make_telegram_init_data(STAFF_TG_ID, "Azizbek", "aziz_staff")
+    staff_headers = {"X-Telegram-Init-Data": staff_init}
+
+    me = client.get("/api/auth/me", headers=staff_headers)
+    assert me.status_code == 200
+    me_data = me.json()
+    assert me_data["authenticated"] is True
+    assert me_data["role"] == "staff"
+    assert me_data["name"] == "Azizbek Xodim"
+    assert me_data["permissions"]["can_manage_products"] is True
+    assert me_data["permissions"]["can_view_stats"] is False
+    assert me_data["permissions"]["can_view_audit"] is False
+    assert me_data["permissions"]["can_manage_staff"] is False
+    assert me_data["permissions"]["can_manage_settings"] is False
+    assert me_data["permissions"]["can_delete_products"] is False
+
+    # 3. Staff ALLOWED: upload image, list products, create product, edit product
+    upload = client.post(
+        "/api/admin/upload",
+        headers=staff_headers,
+        files={"file": ("sneaker.png", b"\x89PNG\r\n\x1a\nfake-image-bytes", "image/png")},
+    )
+    assert upload.status_code == 200
+    uploaded_url = upload.json()["url"]
+    assert uploaded_url.startswith("/uploads/")
+
+    prods_list = client.get("/api/admin/products", headers=staff_headers)
+    assert prods_list.status_code == 200
+
+    created = client.post(
+        "/api/admin/products",
+        headers=staff_headers,
+        json={
+            "title": "MaxComfort Staff Special Shoe",
+            "subtitle": "Yangi kelgan model",
+            "category": "Krossovkalar",
+            "price": 1190000,
+            "color": "Navy / White",
+            "badge": "Yangi",
+            "description": "Xodim tomonidan qo‘shilgan krossovka",
+            "image_url": uploaded_url,
+            "sizes": {"40": 5, "41": 8, "42": 4},
+            "is_active": True,
+        },
+    )
+    assert created.status_code == 201
+    new_prod_id = created.json()["product"]["id"]
+
+    updated = client.put(
+        f"/api/admin/products/{new_prod_id}",
+        headers=staff_headers,
+        json={
+            "title": "MaxComfort Staff Special Shoe V2",
+            "subtitle": "Yangilangan",
+            "category": "Krossovkalar",
+            "price": 1150000,
+            "color": "Navy / White",
+            "badge": "Hit",
+            "description": "Qoldiq yangilandi",
+            "image_url": uploaded_url,
+            "sizes": {"40": 10, "41": 8, "42": 4},
+            "is_active": True,
+        },
+    )
+    assert updated.status_code == 200
+    assert updated.json()["product"]["sizes"]["40"] == 10
+
+    # 4. Staff STRICTLY BLOCKED with HTTP 403 on ALL restricted endpoints!
+    assert client.get("/api/admin/stats", headers=staff_headers).status_code == 403
+    assert client.get("/api/admin/audit", headers=staff_headers).status_code == 403
+    assert client.get("/api/admin/orders", headers=staff_headers).status_code == 403
+    assert client.patch("/api/admin/orders/1/status", headers=staff_headers, json={"status": "Tasdiqlandi"}).status_code == 403
+    assert client.get("/api/admin/staff", headers=staff_headers).status_code == 403
+    assert client.post("/api/admin/staff", headers=staff_headers, json={"telegram_id": 777777, "name": "Hack"}).status_code == 403
+    assert client.delete(f"/api/admin/staff/{staff_id}", headers=staff_headers).status_code == 403
+    assert client.get("/api/admin/settings", headers=staff_headers).status_code == 403
+    assert client.put("/api/admin/settings", headers=staff_headers, json={"settings": {"hero_title": "Hacked"}}).status_code == 403
+    assert client.post("/api/admin/reset", headers=staff_headers, json={}).status_code == 403
+    assert client.delete(f"/api/admin/products/{new_prod_id}", headers=staff_headers).status_code == 403
+
+    # Regular Telegram customer gets 403 even on /api/admin/products
+    cust_headers = {"X-Telegram-Init-Data": make_telegram_init_data(CUSTOMER_TG_ID, "Mijoz")}
+    assert client.get("/api/admin/products", headers=cust_headers).status_code == 403
+
+    # 5. Super Admin inspects Audit Journal -> Staff actions are logged!
+    audit = client.get("/api/admin/audit", params={"role": "staff"}, headers=admin_headers)
+    assert audit.status_code == 200
+    staff_logs = audit.json()["logs"]
+    actions = [l["action"] for l in staff_logs]
+    assert "PRODUCT_CREATE" in actions
+    assert "PRODUCT_UPDATE" in actions
+    assert all(l["actor_telegram_id"] == STAFF_TG_ID for l in staff_logs)
+    assert all(l["actor_name"] == "Azizbek Xodim" for l in staff_logs)
+
+    # 6. Super Admin inspects Stats & Category Chart
+    stats = client.get("/api/admin/stats", headers=admin_headers)
+    assert stats.status_code == 200
+    st_data = stats.json()
+    assert st_data["kpi"]["staff_count"] == 1
+    assert len(st_data["category_stats"]) >= 3
+
+    # 7. Super Admin removes Staff -> Staff immediately loses access (403)
+    del_staff = client.delete(f"/api/admin/staff/{staff_id}", headers=admin_headers)
+    assert del_staff.status_code == 200
+    assert client.get("/api/admin/products", headers=staff_headers).status_code == 403
+
+    # 8. Super Admin updates Settings & triggers Reset
+    upd_set = client.put(
+        "/api/admin/settings",
+        headers=admin_headers,
+        json={"settings": {"hero_title": "YANGI BANNER 2026"}},
+    )
+    assert upd_set.status_code == 200
+    assert upd_set.json()["settings"]["hero_title"] == "YANGI BANNER 2026"
+
+    rst = client.post(
+        "/api/admin/reset",
+        headers=admin_headers,
+        json={"clear_orders": False, "clear_staff": False},
+    )
+    assert rst.status_code == 200
+    assert rst.json()["settings"]["hero_title"] == db.DEFAULT_SETTINGS["hero_title"]
+
+
+def test_telegram_bot_helpers(client: TestClient):
+    assert telegram_bot.detect_user_role(SUPER_ADMIN_TG_ID) == "super_admin"
+    assert telegram_bot.detect_user_role(CUSTOMER_TG_ID) == "customer"
+
+    kb = telegram_bot.build_main_keyboard("super_admin")
+    assert kb.inline_keyboard[0][0].web_app is not None
+
+    txt = telegram_bot.render_contact_text()
+    assert "MAXCOMFORT" in txt

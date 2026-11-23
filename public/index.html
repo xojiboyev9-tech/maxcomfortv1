@@ -1,0 +1,3434 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MAXCOMFORT SPORTSWEAR — Minimalist Sport Kiyimlari va Krossovkalar</title>
+  <meta name="description" content="MAXCOMFORT SPORTSWEAR — Nike uslubidagi minimalist sport kiyimlari va yugurish krossovkalari do'koni. MAX10 promokodi bilan 10% chegirma." />
+  <meta name="theme-color" content="#0A1D3D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%230A1D3D'/%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M42 36 C36 42 36 52 44 59 L79 84 C88 90 98 89 99 82 C100 76 92 71 84 62 C78 55 75 42 71 39 C66 36 62 42 62 47 C55 46 50 40 46 33 Z'/%3E%3Cpath d='M38 51 L82 81 C89 85 96 84 98 80'/%3E%3Cline x1='26' y1='66' x2='48' y2='66'/%3E%3Cline x1='20' y1='75' x2='40' y2='75'/%3E%3Cline x1='34' y1='84' x2='68' y2='84'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --navy: #0A1D3D;
+      --navy-hover: #061329;
+      --navy-soft: #EEF2F8;
+      --bg: #FFFFFF;
+      --surface: #F5F5F5;
+      --surface-2: #F8F9FB;
+      --ink: #111111;
+      --ink-secondary: #5E6472;
+      --ink-muted: #8C93A1;
+      --border: #E6E8EC;
+      --success: #15803D;
+      --success-bg: #ECFDF3;
+      --warning: #B45309;
+      --warning-bg: #FFFBEB;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --info: #1D4ED8;
+      --info-bg: #EFF6FF;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 8px rgba(10, 29, 61, 0.06);
+      --shadow-md: 0 12px 32px rgba(10, 29, 61, 0.12);
+      --shadow-lg: 0 24px 64px rgba(10, 29, 61, 0.18);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Barlow Condensed', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    img { display: block; max-width: 100%; }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap;
+    }
+
+    /* ===== ANNOUNCEMENT BAR ===== */
+    .announcement-bar {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-align: center;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .announcement-bar .promo-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .announcement-bar .promo-pill:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+    .brand-mark-svg {
+      width: 44px;
+      height: 36px;
+      display: block;
+    }
+    .brand-wordmark {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .brand-wordmark-main {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.11em;
+      color: var(--navy);
+    }
+    .brand-wordmark-sub {
+      font-weight: 500;
+      font-size: 9px;
+      letter-spacing: 0.34em;
+      color: var(--navy);
+      opacity: 0.82;
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      position: relative;
+      height: 40px;
+      min-width: 40px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--ink);
+      transition: background var(--transition), color var(--transition);
+    }
+    .icon-btn:hover { background: var(--surface); }
+    .icon-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+    .icon-btn-label {
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .icon-btn-label { display: inline; }
+    }
+    .badge-count {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .badge-count.hidden { display: none; }
+
+    .role-btn {
+      background: var(--surface);
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 0 12px;
+    }
+    .role-btn.authed {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .role-btn.authed:hover { background: var(--navy-hover); }
+    .role-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22C55E;
+      display: inline-block;
+    }
+
+    /* ===== HERO BANNER ===== */
+    .hero-section {
+      padding: 20px 0 8px;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      align-items: flex-end;
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    @media (min-width: 900px) {
+      .hero-card { min-height: 460px; align-items: center; }
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.8s ease;
+    }
+    .hero-card:hover .hero-bg { transform: scale(1.025); }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, rgba(10, 29, 61, 0.90) 0%, rgba(10, 29, 61, 0.62) 52%, rgba(10, 29, 61, 0.16) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 600px;
+      padding: 36px 28px;
+    }
+    @media (min-width: 900px) {
+      .hero-content { padding: 56px 56px; }
+    }
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 7vw, 68px);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero-subtitle {
+      font-size: 15px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 460px;
+      margin-bottom: 24px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 14px;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--navy-hover); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-white {
+      background: #FFFFFF;
+      color: var(--navy);
+    }
+    .btn-white:hover { background: #F1F4F9; transform: translateY(-1px); }
+    .btn-ghost-white {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+    }
+    .btn-ghost-white:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--navy); color: var(--navy); }
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+    .btn-danger:hover { background: #B91C1C; }
+    .btn-sm { height: 34px; padding: 0 14px; font-size: 13px; }
+    .btn-block { width: 100%; }
+
+    /* ===== FILTER & SEARCH BAR ===== */
+    .catalog-section { padding: 28px 0 64px; }
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 480px;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 44px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+      outline: none;
+      transition: all var(--transition);
+    }
+    .search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(10, 29, 61, 0.08);
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-secondary);
+    }
+    .search-clear.visible { display: flex; }
+    .search-clear:hover { background: var(--border); }
+
+    .sort-select {
+      height: 44px;
+      padding: 0 36px 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--navy); }
+
+    .category-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .category-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+    .cat-pill:hover { background: #E9ECEF; }
+    .cat-pill.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .catalog-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    /* ===== NIKE-STYLE PRODUCT GRID ===== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 14px;
+    }
+    @media (min-width: 720px) {
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+    }
+    @media (min-width: 1080px) {
+      .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 22px; }
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      group: true;
+    }
+    .product-media {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .product-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .product-card:hover .product-media img { transform: scale(1.05); }
+
+    .product-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+    .product-badge.badge-sale { background: var(--navy); color: #FFFFFF; }
+    .product-badge.badge-out { background: rgba(17, 17, 17, 0.8); color: #FFFFFF; }
+
+    .wish-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), background var(--transition);
+    }
+    .wish-btn:hover { transform: scale(1.08); background: #FFFFFF; }
+    .wish-btn.active { color: #DC2626; }
+    .wish-btn svg { width: 17px; height: 17px; }
+
+    .product-info { display: flex; flex-direction: column; gap: 3px; }
+    .product-cat {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      opacity: 0.78;
+    }
+    .product-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .product-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .product-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .product-old-price {
+      font-size: 13px;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+    .product-sizes-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--ink-secondary);
+      grid-column: 1 / -1;
+    }
+    .empty-state h3 { color: var(--ink); margin-bottom: 6px; font-size: 18px; }
+
+    /* ===== FOOTER ===== */
+    .site-footer {
+      background: var(--navy);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 48px 0 36px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    @media (min-width: 768px) {
+      .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+    }
+    .footer-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.55);
+      margin-bottom: 12px;
+    }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .footer-bottom {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* ===== MODALS & DRAWERS ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 29, 61, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: modalIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-sm { max-width: 440px; }
+    .modal-md { max-width: 680px; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .drawer-overlay {
+      justify-content: flex-end;
+      padding: 0;
+    }
+    .drawer {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      animation: drawerIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes drawerIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .modal-header, .drawer-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #FFFFFF;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: var(--border); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+    }
+    .drawer-footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 22px;
+      background: #FFFFFF;
+    }
+
+    /* ===== PRODUCT DETAIL MODAL ===== */
+    .pd-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 720px) {
+      .pd-layout { grid-template-columns: 1fr 1fr; }
+    }
+    .pd-media {
+      background: var(--surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pd-main-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      background: #EAECEF;
+    }
+    .pd-thumbs { display: flex; gap: 8px; overflow-x: auto; }
+    .pd-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .pd-thumb.active { border-color: var(--navy); }
+    .pd-details {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .size-btn {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all var(--transition);
+      background: #FFFFFF;
+    }
+    .size-btn:hover:not(:disabled) { border-color: var(--navy); }
+    .size-btn.selected {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .size-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      background: var(--surface);
+      text-decoration: line-through;
+    }
+    .size-name { font-weight: 700; font-size: 14px; }
+    .size-stock { font-size: 11px; opacity: 0.78; }
+    .size-btn.selected .size-stock { color: rgba(255, 255, 255, 0.85); }
+
+    /* ===== CART & CHECKOUT ===== */
+    .cart-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; min-width: 0; }
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .qty-control button {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .qty-control button:hover { background: var(--surface); }
+    .qty-control span { min-width: 26px; text-align: center; font-size: 13px; font-weight: 600; }
+
+    .promo-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .promo-row { display: flex; gap: 8px; margin-top: 8px; }
+    .input, .textarea, .select {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 14px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .textarea { height: auto; padding: 10px 14px; resize: vertical; min-height: 84px; }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(10, 29, 61, 0.08);
+    }
+
+    .summary-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; font-size: 14px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; }
+    .summary-row.total {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pay-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .pay-card small { font-size: 11px; font-weight: 500; color: var(--ink-secondary); }
+    .pay-card.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    .form-label { font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); }
+
+    /* ===== STATUS BADGES ===== */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-Yangi { background: var(--info-bg); color: var(--info); }
+    .status-Tasdiqlandi { background: var(--navy-soft); color: var(--navy); }
+    .status-Yetkazilmoqda { background: var(--warning-bg); color: var(--warning); }
+    .status-Yakunlandi { background: var(--success-bg); color: var(--success); }
+    .status-Bekor { background: var(--danger-bg); color: var(--danger); }
+
+    /* ===== ORDER CARD ===== */
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+    }
+    .order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .order-code { font-family: var(--font-mono); font-weight: 700; font-size: 14px; color: var(--navy); }
+
+    /* ===== ADMIN PANEL FULLSCREEN OVERLAY ===== */
+    .admin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--surface-2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-overlay.open { display: flex; }
+
+    .admin-topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .admin-role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .admin-tabs {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .admin-tabs::-webkit-scrollbar { display: none; }
+    .admin-tab {
+      padding: 14px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+    .admin-tab:hover { color: var(--navy); }
+    .admin-tab.active { color: var(--navy); border-bottom-color: var(--navy); }
+
+    .admin-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 20px 60px;
+    }
+    .admin-container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .kpi-sub { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+
+    .panel-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .panel-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-card-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+
+    .chart-bar-row {
+      margin-bottom: 14px;
+    }
+    .chart-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .chart-track {
+      height: 10px;
+      background: var(--surface);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .chart-fill {
+      height: 100%;
+      background: var(--navy);
+      border-radius: var(--radius-pill);
+      transition: width 0.5s ease;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-secondary); background: var(--surface-2); }
+
+    .role-chip {
+      display: inline-flex;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .role-chip-super { background: var(--navy-soft); color: var(--navy); }
+    .role-chip-staff { background: #FEF3C7; color: #92400E; }
+
+    .size-editor-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .upload-zone {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 12px;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .upload-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 680px) {
+      .two-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ===== TOAST ===== */
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 250;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 400px);
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      animation: toastIn 200ms ease;
+    }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: #14532D; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .staff-notice {
+      background: var(--navy-soft);
+      border-left: 3.5px solid var(--navy);
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      color: var(--navy);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- TOP ANNOUNCEMENT BAR -->
+  <div class="announcement-bar" id="announcementBar">
+    <span id="announcementText">MAX10 promokodi bilan 10% chegirma • 1 000 000 so‘mdan yuqori buyurtmalarga yetkazib berish BEPUL</span>
+    <button type="button" class="promo-pill" id="copyPromoTopBtn" title="Promokodni nusxalash">MAX10</button>
+  </div>
+
+  <!-- STICKY HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" id="brandHomeLink" aria-label="MAXCOMFORT SPORTSWEAR">
+        <!-- Exact #0A1D3D SVG Sneaker + Speed Lines Logo based on provided emblem -->
+        <svg class="brand-mark-svg" viewBox="0 0 140 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g stroke="#0A1D3D" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Sneaker Upper & Heel -->
+            <path d="M52 14 C40 20 35 30 38 40 C40 46 46 51 54 57 L92 84 C103 91 116 92 120 84 C123 78 117 72 108 64 C98 55 94 40 90 29 C87 21 77 20 75 28 C73 34 79 37 86 38" />
+            <!-- Collar curve connecting heel to instep -->
+            <path d="M52 14 C57 25 65 34 75 36" />
+            <!-- Sculpted Midsole Line -->
+            <path d="M40 38 C44 46 53 53 63 60 L96 82 C105 87 114 87 119 83" />
+            <!-- 3 Instep Lace Bars -->
+            <line x1="80" y1="45" x2="90" y2="45" />
+            <line x1="87" y1="54" x2="97" y2="54" />
+            <line x1="94" y1="63" x2="104" y2="63" />
+            <!-- 3 Horizontal Speed Lines trailing left -->
+            <line x1="25" y1="62" x2="54" y2="62" />
+            <line x1="16" y1="73" x2="43" y2="73" />
+            <line x1="34" y1="84" x2="80" y2="84" />
+          </g>
+        </svg>
+        <span class="brand-wordmark">
+          <span class="brand-wordmark-main">MAXCOMFORT</span>
+          <span class="brand-wordmark-sub">SPORTSWEAR</span>
+        </span>
+      </a>
+
+      <nav class="header-actions" aria-label="Asosiy harakatlar">
+        <button type="button" class="icon-btn" id="openWishlistBtn" aria-label="Sevimlilar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="icon-btn-label">Sevimlilar</span>
+          <span class="badge-count hidden" id="wishlistBadge">0</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="openOrdersBtn" aria-label="Buyurtmalarim">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span class="icon-btn-label">Buyurtmalarim</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="openCartBtn" aria-label="Savat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="icon-btn-label">Savat</span>
+          <span class="badge-count hidden" id="cartBadge">0</span>
+        </button>
+
+        <button type="button" class="icon-btn role-btn" id="openAdminBtn" aria-label="Admin panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span id="adminBtnLabel">Admin</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN STOREFRONT -->
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <img class="hero-bg" id="heroImage" src="https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&w=1600&q=85" alt="MAXCOMFORT SPORTSWEAR kolleksiyasi" />
+          <div class="hero-scrim"></div>
+          <div class="hero-content">
+            <div class="hero-eyebrow" id="heroEyebrow">YANGI KOLLEKSIYA 2026</div>
+            <h1 class="hero-title" id="heroTitle">HARAKATDA CHEKSIZ QULAYLIK.</h1>
+            <p class="hero-subtitle" id="heroSubtitle">Minimalist dizayn va yuqori texnologik matolar. Yugurish, mashg‘ulot va kundalik uslub uchun mukammal tanlov.</p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-white" id="heroCtaBtn">Kolleksiyani ko‘rish</button>
+              <button type="button" class="btn btn-ghost-white" id="heroPromoBtn">MAX10 — 10% chegirma</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG -->
+    <section class="catalog-section" id="catalogSection">
+      <div class="container">
+        <div class="toolbar">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" class="search-input" id="searchInput" placeholder="Mahsulot, rang yoki kategoriya qidiring..." autocomplete="off" />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="Qidiruvni tozalash">✕</button>
+            </div>
+
+            <select class="sort-select" id="sortSelect" aria-label="Saralash">
+              <option value="popular">Saralash: Ommabop</option>
+              <option value="newest">Saralash: Yangi kelganlar</option>
+              <option value="price_asc">Narx: Arzondan qimmatga</option>
+              <option value="price_desc">Narx: Qimmatdan arzonga</option>
+            </select>
+          </div>
+
+          <div class="category-pills" id="categoryPills" role="tablist" aria-label="Kategoriyalar">
+            <button type="button" class="cat-pill active" data-cat="Barchasi">Barchasi</button>
+            <button type="button" class="cat-pill" data-cat="Krossovkalar">Krossovkalar</button>
+            <button type="button" class="cat-pill" data-cat="Sport kiyimlari">Sport kiyimlari</button>
+            <button type="button" class="cat-pill" data-cat="Aksessuarlar">Aksessuarlar</button>
+            <button type="button" class="cat-pill" data-cat="Yangi">Yangi</button>
+            <button type="button" class="cat-pill" data-cat="Chegirmalar">Chegirmalar</button>
+          </div>
+        </div>
+
+        <div class="catalog-meta">
+          <span id="resultsCount">Mahsulotlar yuklanmoqda...</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;">
+            <input type="checkbox" id="inStockOnlyToggle" /> Faqat mavjudlari
+          </label>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <!-- Exact Circular #0A1D3D Emblem SVG matching provided Instagram profile logo -->
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+            <svg width="64" height="64" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MAXCOMFORT SPORTSWEAR Emblem">
+              <circle cx="90" cy="90" r="88" fill="#0A1D3D" stroke="rgba(255,255,255,0.22)" stroke-width="2" />
+              <g stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(22, 16) scale(0.95)">
+                <path d="M52 14 C40 20 35 30 38 40 C40 46 46 51 54 57 L92 84 C103 91 116 92 120 84 C123 78 117 72 108 64 C98 55 94 40 90 29 C87 21 77 20 75 28 C73 34 79 37 86 38" />
+                <path d="M52 14 C57 25 65 34 75 36" />
+                <path d="M40 38 C44 46 53 53 63 60 L96 82 C105 87 114 87 119 83" />
+                <line x1="80" y1="45" x2="90" y2="45" />
+                <line x1="87" y1="54" x2="97" y2="54" />
+                <line x1="94" y1="63" x2="104" y2="63" />
+                <line x1="25" y1="62" x2="54" y2="62" />
+                <line x1="16" y1="73" x2="43" y2="73" />
+                <line x1="34" y1="84" x2="80" y2="84" />
+              </g>
+              <text x="90" y="130" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.6">MAXCOMFORT</text>
+              <text x="90" y="145" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-family="Inter, sans-serif" font-weight="400" font-size="9" letter-spacing="3.2">SPORTSWEAR</text>
+            </svg>
+            <div>
+              <div style="font-weight:800;font-size:16px;letter-spacing:0.1em;color:#FFFFFF;">MAXCOMFORT</div>
+              <div style="font-size:11px;letter-spacing:0.28em;opacity:0.75;">SPORTSWEAR</div>
+            </div>
+          </div>
+          <p style="font-size:13.5px;max-width:340px;opacity:0.78;">Minimalist sport kiyimlari va zamonaviy yugurish krossovkalari rasmiy Telegram Mini App do‘koni.</p>
+        </div>
+        <div>
+          <div class="footer-heading">Aloqa</div>
+          <ul class="footer-list">
+            <li id="footerPhone">+998 90 123 45 67</li>
+            <li id="footerTelegram">@maxcomfort_uz</li>
+            <li id="footerInstagram">@maxcomfort.sportswear</li>
+            <li id="footerAddress">Toshkent sh., Amir Temur shoh ko‘chasi, 108</li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">To‘lov va Yetkazib berish</div>
+          <ul class="footer-list">
+            <li>To‘lov: Click • Payme • Naqd</li>
+            <li>Promokod: <strong>MAX10</strong> (-10%)</li>
+            <li id="footerDeliveryInfo">1 000 000 so‘mdan yuqori — BEPUL</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 MAXCOMFORT SPORTSWEAR. Barcha huquqlar himoyalangan.</span>
+        <span>Telegram Mini App • FastAPI &amp; SQLite</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="overlay" id="productModalOverlay" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="pdHeaderTitle">Mahsulot tafsilotlari</span>
+        <button type="button" class="close-btn" data-close="productModalOverlay" aria-label="Yopish">✕</button>
+      </div>
+      <div class="pd-layout" id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- WISHLIST DRAWER -->
+  <div class="overlay drawer-overlay" id="wishlistOverlay" role="dialog" aria-modal="true">
+    <div class="drawer">
+      <div class="drawer-header">
+        <span class="modal-title">Sevimlilar</span>
+        <button type="button" class="close-btn" data-close="wishlistOverlay" aria-label="Yopish">✕</button>
+      </div>
+      <div class="drawer-body" id="wishlistBody"></div>
+    </div>
+  </div>
+
+  <!-- CART & CHECKOUT DRAWER -->
+  <div class="overlay drawer-overlay" id="cartOverlay" role="dialog" aria-modal="true">
+    <div class="drawer">
+      <div class="drawer-header">
+        <span class="modal-title" id="cartDrawerTitle">Savat</span>
+        <button type="button" class="close-btn" data-close="cartOverlay" aria-label="Yopish">✕</button>
+      </div>
+      <div class="drawer-body" id="cartBody"></div>
+      <div class="drawer-footer" id="cartFooter"></div>
+    </div>
+  </div>
+
+  <!-- MY ORDERS MODAL -->
+  <div class="overlay" id="ordersOverlay" role="dialog" aria-modal="true">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <span class="modal-title">Buyurtmalarim</span>
+        <button type="button" class="close-btn" data-close="ordersOverlay" aria-label="Yopish">✕</button>
+      </div>
+      <div style="padding:20px 22px;">
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <input type="text" class="input" id="ordersPhoneSearch" placeholder="Telefon raqam orqali izlash (+998...)" />
+          <button type="button" class="btn btn-primary btn-sm" style="height:42px;" id="ordersSearchBtn">Izlash</button>
+        </div>
+        <div id="myOrdersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div class="overlay" id="adminLoginOverlay" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <span class="modal-title">Boshqaruv paneliga kirish</span>
+        <button type="button" class="close-btn" data-close="adminLoginOverlay" aria-label="Yopish">✕</button>
+      </div>
+      <div style="padding:22px;">
+        <div style="text-align:center;margin-bottom:18px;">
+          <svg width="64" height="64" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 10px;">
+            <circle cx="90" cy="90" r="88" fill="#0A1D3D" />
+            <g stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(22, 22) scale(0.95)">
+              <path d="M52 14 C40 20 35 30 38 40 C40 46 46 51 54 57 L92 84 C103 91 116 92 120 84 C123 78 117 72 108 64 C98 55 94 40 90 29 C87 21 77 20 75 28 C73 34 79 37 86 38" />
+              <path d="M52 14 C57 25 65 34 75 36" />
+              <path d="M40 38 C44 46 53 53 63 60 L96 82 C105 87 114 87 119 83" />
+              <line x1="80" y1="45" x2="90" y2="45" />
+              <line x1="87" y1="54" x2="97" y2="54" />
+              <line x1="94" y1="63" x2="104" y2="63" />
+              <line x1="25" y1="62" x2="54" y2="62" />
+              <line x1="16" y1="73" x2="43" y2="73" />
+              <line x1="34" y1="84" x2="80" y2="84" />
+            </g>
+          </svg>
+          <div style="font-size:13px;color:var(--ink-secondary);">
+            Bosh Admin login/paroli orqali kiring. Telegram <code>ADMIN_IDS</code> va biriktirilgan xodimlar Mini App ichida avtomatik taniladi.
+          </div>
+        </div>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginUsername">Login</label>
+            <input type="text" class="input" id="loginUsername" value="admin" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Parol</label>
+            <input type="password" class="input" id="loginPassword" placeholder="••••" required autocomplete="current-password" />
+          </div>
+          <div id="loginError" style="color:var(--danger);font-size:13px;margin-bottom:10px;display:none;"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Kirish</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERNAL ADMIN / STAFF PANEL OVERLAY -->
+  <div class="admin-overlay" id="adminPanelOverlay">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <strong style="letter-spacing:0.08em;font-size:15px;">MAXCOMFORT PANEL</strong>
+        <span class="admin-role-badge" id="adminRoleBadge">Bosh Admin</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn btn-ghost-white btn-sm" id="adminLogoutBtn">Chiqish</button>
+        <button type="button" class="btn btn-white btn-sm" id="closeAdminPanelBtn">Do‘konga qaytish</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs" id="adminTabs">
+      <!-- Dynamically populated strictly according to RBAC role -->
+    </div>
+
+    <div class="admin-content">
+      <div class="admin-container" id="adminTabContent"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCT CREATE / EDIT MODAL (ADMIN & STAFF) -->
+  <div class="overlay" id="productFormOverlay" role="dialog" aria-modal="true" style="z-index:150;">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <span class="modal-title" id="productFormTitle">Yangi mahsulot qo‘shish</span>
+        <button type="button" class="close-btn" data-close="productFormOverlay" aria-label="Yopish">✕</button>
+      </div>
+      <form id="productEditorForm" style="padding:20px 22px;">
+        <input type="hidden" id="pfId" />
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label" for="pfTitle">Mahsulot nomi *</label>
+            <input type="text" class="input" id="pfTitle" required placeholder="Masalan: MaxComfort Air Pro" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pfSubtitle">Qisqa tavsif</label>
+            <input type="text" class="input" id="pfSubtitle" placeholder="Erkaklar yugurish krossovkasi" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label" for="pfCategory">Kategoriya *</label>
+            <select class="select" id="pfCategory">
+              <option value="Krossovkalar">Krossovkalar</option>
+              <option value="Sport kiyimlari">Sport kiyimlari</option>
+              <option value="Aksessuarlar">Aksessuarlar</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pfColor">Rang</label>
+            <input type="text" class="input" id="pfColor" placeholder="To‘q ko‘k / Oq" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label" for="pfPrice">Narx (so‘m) *</label>
+            <input type="number" class="input" id="pfPrice" required min="1000" step="1000" placeholder="1290000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pfOldPrice">Eski narx (chegirma uchun, ixtiyoriy)</label>
+            <input type="number" class="input" id="pfOldPrice" min="0" step="1000" placeholder="1490000" />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="form-group">
+            <label class="form-label" for="pfBadge">Yorliq (Badge)</label>
+            <select class="select" id="pfBadge">
+              <option value="">Yo‘q</option>
+              <option value="Yangi">Yangi</option>
+              <option value="Hit">Hit</option>
+              <option value="Chegirma">Chegirma</option>
+              <option value="Limited">Limited</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <label style="display:inline-flex;align-items:center;gap:8px;height:42px;font-weight:600;font-size:14px;cursor:pointer;">
+              <input type="checkbox" id="pfActive" checked /> Do‘konda ko‘rsatish (Faol)
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mahsulot rasmi (URL kiriting yoki qurilmadan yuklang) *</label>
+          <div class="upload-zone">
+            <img id="pfImagePreview" class="upload-preview" src="" alt="Preview" />
+            <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px;">
+              <input type="text" class="input" id="pfImageUrl" required placeholder="https://... yoki /uploads/..." />
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                  📁 Qurilmadan rasm yuklash
+                  <input type="file" id="pfImageFile" accept="image/*" style="display:none;" />
+                </label>
+                <span id="pfUploadStatus" style="font-size:12px;color:var(--ink-secondary);"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+            <label class="form-label" style="margin:0;">O‘lchamlar va ombor qoldig‘i *</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" style="height:28px;font-size:11.5px;padding:0 10px;" data-preset="shoes">39–44</button>
+              <button type="button" class="btn btn-outline btn-sm" style="height:28px;font-size:11.5px;padding:0 10px;" data-preset="apparel">S–XL</button>
+              <button type="button" class="btn btn-outline btn-sm" style="height:28px;font-size:11.5px;padding:0 10px;" data-preset="os">OS</button>
+              <button type="button" class="btn btn-primary btn-sm" style="height:28px;font-size:11.5px;padding:0 10px;" id="addSizeRowBtn">+ O‘lcham</button>
+            </div>
+          </div>
+          <div id="sizeEditorRows"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="pfDescription">Batafsil tavsif</label>
+          <textarea class="textarea" id="pfDescription" placeholder="Mahsulot materiali, qulayligi va texnologiyalari haqida..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" data-close="productFormOverlay">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary" id="pfSaveBtn">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ==================== TELEGRAM WEBAPP SETUP ====================
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          if (tg.setHeaderColor) tg.setHeaderColor("#0A1D3D");
+        } catch (_) {}
+      }
+      const tgInitData = tg && tg.initData ? tg.initData : "";
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+
+      // Fallback SVG image data URI if any remote image fails to load
+      const FALLBACK_IMG =
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#F5F5F5"/><g stroke="#0A1D3D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(80,105) scale(1.7)"><path d="M52 14 C40 20 35 30 38 40 C40 46 46 51 54 57 L92 84 C103 91 116 92 120 84 C123 78 117 72 108 64 C98 55 94 40 90 29 C87 21 77 20 75 28 C73 34 79 37 86 38"/><path d="M52 14 C57 25 65 34 75 36"/><path d="M40 38 C44 46 53 53 63 60 L96 82 C105 87 114 87 119 83"/><line x1="25" y1="62" x2="54" y2="62"/><line x1="16" y1="73" x2="43" y2="73"/><line x1="34" y1="84" x2="80" y2="84"/></g><text x="200" y="335" text-anchor="middle" fill="#0A1D3D" font-family="sans-serif" font-weight="800" font-size="16" letter-spacing="3">MAXCOMFORT</text></svg>`
+        );
+
+      // ==================== STATE ====================
+      const state = {
+        settings: {},
+        products: [],
+        filteredProducts: [],
+        search: "",
+        category: "Barchasi",
+        sort: "popular",
+        inStockOnly: false,
+        wishlist: JSON.parse(localStorage.getItem("mc_wishlist") || "[]"),
+        cart: JSON.parse(localStorage.getItem("mc_cart") || "[]"),
+        savedOrderCodes: JSON.parse(localStorage.getItem("mc_order_codes") || "[]"),
+        promo: { code: "", discount_percent: 0, discount_amount: 0, valid: false },
+        cartStep: "cart", // "cart" | "checkout" | "success"
+        lastOrder: null,
+        selectedPayment: "Click",
+        adminToken: localStorage.getItem("mc_admin_token") || "",
+        actor: {
+          authenticated: false,
+          role: "guest",
+          name: "Mehmon",
+          telegram_id: null,
+          permissions: {},
+        },
+        adminTab: "stats",
+        adminData: {
+          stats: null,
+          audit: [],
+          products: [],
+          orders: [],
+          staff: [],
+          settings: {},
+        },
+        auditFilterRole: "all",
+        auditFilterAction: "all",
+        orderFilterStatus: "Barchasi",
+        adminProductSearch: "",
+      };
+
+      // ==================== HELPERS ====================
+      const $ = (id) => document.getElementById(id);
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatUZS(val) {
+        return Math.round(Number(val || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
+      }
+
+      function toast(msg, type = "") {
+        const el = document.createElement("div");
+        el.className = "toast" + (type ? " " + type : "");
+        el.textContent = msg;
+        $("toastStack").appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 220ms ease";
+          setTimeout(() => el.remove(), 240);
+        }, 2800);
+      }
+
+      function buildAuthHeaders(extra = {}) {
+        const headers = { ...extra };
+        if (state.adminToken) {
+          headers["Authorization"] = "Bearer " + state.adminToken;
+        }
+        if (tgInitData) {
+          headers["X-Telegram-Init-Data"] = tgInitData;
+        }
+        return headers;
+      }
+
+      async function api(url, options = {}) {
+        const isForm = options.body instanceof FormData;
+        const headers = buildAuthHeaders(
+          isForm ? (options.headers || {}) : { "Content-Type": "application/json", ...(options.headers || {}) }
+        );
+        const resp = await fetch(url, { ...options, headers });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const err = new Error(data.detail || "So‘rovda xatolik yuz berdi");
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function saveWishlist() {
+        localStorage.setItem("mc_wishlist", JSON.stringify(state.wishlist));
+        updateBadges();
+      }
+
+      function saveCart() {
+        localStorage.setItem("mc_cart", JSON.stringify(state.cart));
+        updateBadges();
+      }
+
+      function updateBadges() {
+        const wBadge = $("wishlistBadge");
+        wBadge.textContent = state.wishlist.length;
+        wBadge.classList.toggle("hidden", state.wishlist.length === 0);
+
+        const cCount = state.cart.reduce((acc, it) => acc + it.qty, 0);
+        const cBadge = $("cartBadge");
+        cBadge.textContent = cCount;
+        cBadge.classList.toggle("hidden", cCount === 0);
+      }
+
+      function openOverlay(id) {
+        $(id).classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeOverlay(id) {
+        $(id).classList.remove("open");
+        const anyOpen = document.querySelector(".overlay.open, .admin-overlay.open");
+        if (!anyOpen) document.body.style.overflow = "";
+      }
+
+      // ==================== BOOTSTRAP & SETTINGS ====================
+      function applySettings(s) {
+        state.settings = s || {};
+        $("announcementText").textContent = s.announcement || "";
+        $("copyPromoTopBtn").textContent = s.promo_code || "MAX10";
+        $("heroEyebrow").textContent = s.hero_eyebrow || "YANGI KOLLEKSIYA 2026";
+        $("heroTitle").textContent = s.hero_title || "HARAKATDA CHEKSIZ QULAYLIK.";
+        $("heroSubtitle").textContent = s.hero_subtitle || "";
+        $("heroCtaBtn").textContent = s.hero_cta || "Kolleksiyani ko‘rish";
+        $("heroPromoBtn").textContent = `${s.promo_code || "MAX10"} — ${s.promo_discount_percent || 10}% chegirma`;
+        if (s.hero_image) {
+          const heroImg = $("heroImage");
+          heroImg.src = s.hero_image;
+          heroImg.onerror = () => { heroImg.src = FALLBACK_IMG; };
+        }
+        $("footerPhone").textContent = s.contact_phone || "+998 90 123 45 67";
+        $("footerTelegram").textContent = s.contact_telegram || "@maxcomfort_uz";
+        $("footerInstagram").textContent = s.contact_instagram || "@maxcomfort.sportswear";
+        $("footerAddress").textContent = s.store_address || "Toshkent sh.";
+        $("footerDeliveryInfo").textContent = `${formatUZS(s.free_delivery_threshold || 1000000)} dan yuqori — BEPUL`;
+      }
+
+      function updateRoleButton() {
+        const btn = $("openAdminBtn");
+        const label = $("adminBtnLabel");
+        if (state.actor.role === "super_admin") {
+          btn.classList.add("authed");
+          label.innerHTML = `<span class="role-dot"></span> Bosh Admin`;
+        } else if (state.actor.role === "staff") {
+          btn.classList.add("authed");
+          label.innerHTML = `<span class="role-dot"></span> Xodim`;
+        } else {
+          btn.classList.remove("authed");
+          label.textContent = "Admin";
+        }
+      }
+
+      async function bootstrap() {
+        try {
+          const data = await api("/api/store/bootstrap");
+          applySettings(data.settings);
+          state.products = data.products || [];
+          state.actor = data.actor || state.actor;
+          // If stored token expired, clear it silently
+          if (state.adminToken && state.actor.role !== "super_admin") {
+            state.adminToken = "";
+            localStorage.removeItem("mc_admin_token");
+          }
+          updateRoleButton();
+          updateBadges();
+          applyCatalogFilters();
+        } catch (err) {
+          toast("Ma’lumotlarni yuklashda xatolik: " + err.message, "error");
+        }
+      }
+
+      // ==================== CATALOG RENDERING ====================
+      function applyCatalogFilters() {
+        const q = state.search.trim().toLowerCase();
+        let list = [...state.products];
+
+        if (state.category && state.category !== "Barchasi") {
+          if (state.category === "Yangi") {
+            list = list.filter((p) => (p.badge || "").toLowerCase() === "yangi");
+          } else if (state.category === "Chegirmalar") {
+            list = list.filter((p) => p.old_price && p.old_price > p.price);
+          } else {
+            list = list.filter((p) => p.category === state.category);
+          }
+        }
+
+        if (q) {
+          list = list.filter((p) =>
+            [p.title, p.subtitle, p.category, p.color, p.description, p.badge]
+              .join(" ")
+              .toLowerCase()
+              .includes(q)
+          );
+        }
+
+        if (state.inStockOnly) {
+          list = list.filter((p) => p.total_stock > 0);
+        }
+
+        if (state.sort === "newest") list.sort((a, b) => b.id - a.id);
+        else if (state.sort === "price_asc") list.sort((a, b) => a.price - b.price);
+        else if (state.sort === "price_desc") list.sort((a, b) => b.price - a.price);
+        else list.sort((a, b) => (b.sold_count || 0) - (a.sold_count || 0) || b.id - a.id);
+
+        state.filteredProducts = list;
+        renderProductGrid();
+      }
+
+      function renderProductGrid() {
+        const grid = $("productGrid");
+        const countEl = $("resultsCount");
+        countEl.textContent = `${state.filteredProducts.length} ta mahsulot topildi`;
+
+        if (!state.filteredProducts.length) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <h3>Mahsulot topilmadi</h3>
+              <p>Qidiruv so‘rovi yoki filtrni o‘zgartirib ko‘ring.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = state.filteredProducts
+          .map((p) => {
+            const wished = state.wishlist.includes(p.id);
+            const availSizes = Object.entries(p.sizes || {})
+              .filter(([, qty]) => qty > 0)
+              .map(([sz]) => sz);
+            const discountPct =
+              p.old_price && p.old_price > p.price
+                ? Math.round(((p.old_price - p.price) / p.old_price) * 100)
+                : 0;
+            let badgeHtml = "";
+            if (p.total_stock === 0) {
+              badgeHtml = `<span class="product-badge badge-out">Tugagan</span>`;
+            } else if (discountPct > 0) {
+              badgeHtml = `<span class="product-badge badge-sale">-${discountPct}%</span>`;
+            } else if (p.badge) {
+              badgeHtml = `<span class="product-badge">${esc(p.badge)}</span>`;
+            }
+
+            return `
+              <article class="product-card" data-product-id="${p.id}">
+                <div class="product-media">
+                  <img src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
+                  ${badgeHtml}
+                  <button type="button" class="wish-btn ${wished ? "active" : ""}" data-wish-id="${p.id}" aria-label="Sevimlilarga qo'shish">
+                    <svg viewBox="0 0 24 24" fill="${wished ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </button>
+                </div>
+                <div class="product-info">
+                  <span class="product-cat">${esc(p.category)}</span>
+                  <h3 class="product-title">${esc(p.title)}</h3>
+                  <span class="product-sub">${esc(p.color || p.subtitle)}</span>
+                  <div class="product-price-row">
+                    <span class="product-price">${formatUZS(p.price)}</span>
+                    ${p.old_price && p.old_price > p.price ? `<span class="product-old-price">${formatUZS(p.old_price)}</span>` : ""}
+                  </div>
+                  <span class="product-sizes-hint">
+                    ${availSizes.length ? "O‘lchamlar: " + esc(availSizes.join(", ")) : "Omborda qolmagan"}
+                  </span>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // ==================== PRODUCT DETAIL MODAL ====================
+      function openProductDetail(productId) {
+        const p = state.products.find((item) => item.id === productId);
+        if (!p) return;
+
+        const gallery = (p.gallery && p.gallery.length ? p.gallery : [p.image_url]).filter(Boolean);
+        const sizesEntries = Object.entries(p.sizes || {});
+        const firstAvailable = sizesEntries.find(([, qty]) => qty > 0)?.[0] || "";
+        let selectedSize = firstAvailable;
+
+        const wished = state.wishlist.includes(p.id);
+        $("pdHeaderTitle").textContent = p.category;
+        $("productModalBody").innerHTML = `
+          <div class="pd-media">
+            <img class="pd-main-img" id="pdMainImg" src="${esc(gallery[0] || p.image_url)}" alt="${esc(p.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+            ${
+              gallery.length > 1
+                ? `<div class="pd-thumbs">${gallery
+                    .map(
+                      (img, idx) =>
+                        `<img class="pd-thumb ${idx === 0 ? "active" : ""}" src="${esc(img)}" data-thumb-src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="Rasm ${idx + 1}" />`
+                    )
+                    .join("")}</div>`
+                : ""
+            }
+          </div>
+          <div class="pd-details">
+            <div>
+              ${p.badge ? `<span class="role-chip role-chip-super" style="margin-bottom:8px;">${esc(p.badge)}</span>` : ""}
+              <h2 id="pdTitle" style="font-size:22px;font-weight:800;line-height:1.2;margin-bottom:4px;">${esc(p.title)}</h2>
+              <div style="font-size:14px;color:var(--ink-secondary);">${esc(p.subtitle)}${p.color ? " • " + esc(p.color) : ""}</div>
+            </div>
+
+            <div class="product-price-row" style="margin:0;">
+              <span style="font-size:22px;font-weight:800;color:var(--navy);">${formatUZS(p.price)}</span>
+              ${p.old_price && p.old_price > p.price ? `<span class="product-old-price" style="font-size:15px;">${formatUZS(p.old_price)}</span>` : ""}
+            </div>
+
+            <p style="font-size:14px;color:var(--ink-secondary);line-height:1.6;">${esc(p.description || "Premium MAXCOMFORT sport mahsuloti.")}</p>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:13px;font-weight:700;">O‘lchamni tanlang</span>
+                <span id="pdStockHint" style="font-size:12px;color:var(--ink-secondary);">
+                  ${selectedSize ? `Omborda: ${p.sizes[selectedSize]} dona` : "Omborda mavjud emas"}
+                </span>
+              </div>
+              <div class="size-grid" id="pdSizeGrid">
+                ${sizesEntries
+                  .map(([sz, qty]) => {
+                    const out = qty <= 0;
+                    const sel = sz === selectedSize;
+                    return `
+                      <button type="button" class="size-btn ${sel ? "selected" : ""}" data-size="${esc(sz)}" ${out ? "disabled" : ""}>
+                        <span class="size-name">${esc(sz)}</span>
+                        <span class="size-stock">${out ? "Tugagan" : qty + " dona"}</span>
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:auto;padding-top:8px;">
+              <button type="button" class="btn btn-primary" style="flex:1;" id="pdAddToCartBtn" ${!selectedSize ? "disabled" : ""}>
+                ${selectedSize ? "Savatga qo‘shish" : "Omborda tugagan"}
+              </button>
+              <button type="button" class="btn btn-outline" id="pdWishBtn" aria-label="Sevimlilar">
+                ${wished ? "❤️ Saqlangan" : "🤍 Sevimli"}
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Gallery thumbnails
+        $("productModalBody").querySelectorAll(".pd-thumb").forEach((thumb) => {
+          thumb.addEventListener("click", () => {
+            $("pdMainImg").src = thumb.dataset.thumbSrc;
+            $("productModalBody").querySelectorAll(".pd-thumb").forEach((t) => t.classList.remove("active"));
+            thumb.classList.add("active");
+          });
+        });
+
+        // Size buttons
+        $("pdSizeGrid").querySelectorAll(".size-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedSize = btn.dataset.size;
+            $("pdSizeGrid").querySelectorAll(".size-btn").forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            const avail = p.sizes[selectedSize] || 0;
+            $("pdStockHint").textContent = avail <= 2 ? `Kam qoldi: ${avail} dona!` : `Omborda: ${avail} dona`;
+            $("pdAddToCartBtn").disabled = avail <= 0;
+            $("pdAddToCartBtn").textContent = "Savatga qo‘shish";
+          });
+        });
+
+        $("pdAddToCartBtn").addEventListener("click", () => {
+          if (!selectedSize) return;
+          addToCart(p, selectedSize);
+          closeOverlay("productModalOverlay");
+        });
+
+        $("pdWishBtn").addEventListener("click", () => {
+          toggleWishlist(p.id);
+          const nowWished = state.wishlist.includes(p.id);
+          $("pdWishBtn").textContent = nowWished ? "❤️ Saqlangan" : "🤍 Sevimli";
+        });
+
+        openOverlay("productModalOverlay");
+      }
+
+      // ==================== WISHLIST ====================
+      function toggleWishlist(productId) {
+        const idx = state.wishlist.indexOf(productId);
+        if (idx >= 0) {
+          state.wishlist.splice(idx, 1);
+          toast("Sevimlilardan olib tashlandi");
+        } else {
+          state.wishlist.push(productId);
+          toast("Sevimlilarga qo‘shildi", "success");
+        }
+        saveWishlist();
+        renderProductGrid();
+        if ($("wishlistOverlay").classList.contains("open")) renderWishlistDrawer();
+      }
+
+      function renderWishlistDrawer() {
+        const body = $("wishlistBody");
+        const items = state.products.filter((p) => state.wishlist.includes(p.id));
+        if (!items.length) {
+          body.innerHTML = `<div class="empty-state"><h3>Sevimlilar ro‘yxati bo‘sh</h3><p>Yoqtirgan mahsulotlaringizdagi yurakchani bosing.</p></div>`;
+          return;
+        }
+        body.innerHTML = items
+          .map(
+            (p) => `
+            <div class="cart-item">
+              <img class="cart-thumb" src="${esc(p.image_url)}" alt="${esc(p.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+              <div class="cart-item-info">
+                <div style="font-weight:700;font-size:14px;margin-bottom:2px;">${esc(p.title)}</div>
+                <div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:6px;">${formatUZS(p.price)}</div>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-open-pd="${p.id}">O‘lcham tanlash</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-remove-wish="${p.id}">O‘chirish</button>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        body.querySelectorAll("[data-open-pd]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            closeOverlay("wishlistOverlay");
+            openProductDetail(Number(btn.dataset.openPd));
+          })
+        );
+        body.querySelectorAll("[data-remove-wish]").forEach((btn) =>
+          btn.addEventListener("click", () => toggleWishlist(Number(btn.dataset.removeWish)))
+        );
+      }
+
+      // ==================== CART, PROMO MAX10 & CHECKOUT ====================
+      function getLiveStock(productId, size) {
+        const p = state.products.find((item) => item.id === productId);
+        if (!p || !p.sizes) return 0;
+        return Number(p.sizes[size] || 0);
+      }
+
+      function addToCart(product, size) {
+        const avail = getLiveStock(product.id, size);
+        const existing = state.cart.find((c) => c.product_id === product.id && c.size === size);
+        const nextQty = (existing ? existing.qty : 0) + 1;
+        if (nextQty > avail) {
+          toast(`Omborda bu o‘lchamdan atigi ${avail} dona qolgan`, "error");
+          return;
+        }
+        if (existing) {
+          existing.qty = nextQty;
+          existing.price = product.price;
+          existing.image_url = product.image_url;
+          existing.title = product.title;
+        } else {
+          state.cart.push({
+            product_id: product.id,
+            title: product.title,
+            size,
+            qty: 1,
+            price: product.price,
+            image_url: product.image_url,
+          });
+        }
+        saveCart();
+        recalcPromo();
+        toast(`«${product.title}» (${size}) savatga qo‘shildi`, "success");
+      }
+
+      function getCartTotals() {
+        const subtotal = state.cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+        const discount = state.promo.valid
+          ? Math.round((subtotal * Number(state.promo.discount_percent || 10)) / 100)
+          : 0;
+        const afterDiscount = Math.max(0, subtotal - discount);
+        const freeThreshold = Number(state.settings.free_delivery_threshold || 1000000);
+        const deliveryFee =
+          subtotal === 0 ? 0 : afterDiscount >= freeThreshold ? 0 : Number(state.settings.delivery_fee || 35000);
+        return {
+          subtotal,
+          discount,
+          deliveryFee,
+          total: afterDiscount + deliveryFee,
+        };
+      }
+
+      function recalcPromo() {
+        if (state.promo.valid) {
+          const subtotal = state.cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+          state.promo.discount_amount = Math.round((subtotal * state.promo.discount_percent) / 100);
+        }
+      }
+
+      function renderCartDrawer() {
+        const body = $("cartBody");
+        const footer = $("cartFooter");
+        const title = $("cartDrawerTitle");
+
+        if (state.cartStep === "success" && state.lastOrder) {
+          title.textContent = "Buyurtma qabul qilindi";
+          const o = state.lastOrder;
+          body.innerHTML = `
+            <div style="text-align:center;padding:24px 8px;">
+              <div style="width:62px;height:62px;border-radius:50%;background:var(--success-bg);color:var(--success);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px;">✓</div>
+              <h3 style="font-size:20px;font-weight:800;margin-bottom:6px;">Xaridingiz uchun rahmat!</h3>
+              <p style="font-size:14px;color:var(--ink-secondary);margin-bottom:16px;">Buyurtmangiz muvaffaqiyatli rasmiylashtirildi.</p>
+              <div class="order-card" style="text-align:left;">
+                <div class="order-head">
+                  <span class="order-code">${esc(o.order_code)}</span>
+                  <span class="status-pill status-${esc(o.status.split(' ')[0])}">${esc(o.status)}</span>
+                </div>
+                <div style="font-size:13.5px;color:var(--ink-secondary);display:flex;flex-direction:column;gap:4px;">
+                  <div><strong>Mijoz:</strong> ${esc(o.customer_name)}</div>
+                  <div><strong>Telefon:</strong> ${esc(o.customer_phone)}</div>
+                  <div><strong>Manzil:</strong> ${esc(o.delivery_address)}</div>
+                  <div><strong>To‘lov:</strong> ${esc(o.payment_method)}</div>
+                  ${o.discount_amount > 0 ? `<div style="color:var(--success);"><strong>Promokod (${esc(o.promo_code)}):</strong> -${formatUZS(o.discount_amount)}</div>` : ""}
+                  <div style="margin-top:6px;font-size:16px;color:var(--navy);"><strong>Jami: ${formatUZS(o.total_amount)}</strong></div>
+                </div>
+              </div>
+            </div>
+          `;
+          footer.innerHTML = `
+            <button type="button" class="btn btn-primary btn-block" id="viewCreatedOrdersBtn">Buyurtmalarimni ko‘rish</button>
+          `;
+          $("viewCreatedOrdersBtn").addEventListener("click", () => {
+            state.cartStep = "cart";
+            closeOverlay("cartOverlay");
+            openMyOrders();
+          });
+          return;
+        }
+
+        if (!state.cart.length) {
+          title.textContent = "Savat";
+          body.innerHTML = `<div class="empty-state"><h3>Savatingiz bo‘sh</h3><p>Katalogdan yoqtirgan sport kiyimi yoki krossovkangizni tanlang.</p></div>`;
+          footer.innerHTML = `<button type="button" class="btn btn-primary btn-block" data-close="cartOverlay">Xaridni boshlash</button>`;
+          return;
+        }
+
+        const totals = getCartTotals();
+
+        if (state.cartStep === "checkout") {
+          title.textContent = "Buyurtmani rasmiylashtirish";
+          const defaultName =
+            localStorage.getItem("mc_customer_name") ||
+            (tgUser ? `${tgUser.first_name || ""} ${tgUser.last_name || ""}`.trim() : "");
+          const defaultPhone = localStorage.getItem("mc_customer_phone") || "+998 ";
+          const defaultAddr = localStorage.getItem("mc_customer_address") || "";
+
+          body.innerHTML = `
+            <button type="button" class="btn btn-outline btn-sm" id="backToCartBtn" style="margin-bottom:16px;">← Savatga qaytish</button>
+            <form id="checkoutForm">
+              <div class="form-group">
+                <label class="form-label" for="coName">Ism va familiya *</label>
+                <input type="text" class="input" id="coName" required value="${esc(defaultName)}" placeholder="Ismingiz" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="coPhone">Telefon raqam *</label>
+                <input type="tel" class="input" id="coPhone" required value="${esc(defaultPhone)}" placeholder="+998 90 123 45 67" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="coAddress">Yetkazib berish manzili *</label>
+                <input type="text" class="input" id="coAddress" required value="${esc(defaultAddr)}" placeholder="Shahar, tuman, ko‘cha va uy raqami" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="coNote">Qo‘shimcha izoh (ixtiyoriy)</label>
+                <input type="text" class="input" id="coNote" placeholder="Mo‘ljal yoki yetkazish vaqti" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">To‘lov usuli *</label>
+                <div class="payment-grid" id="paymentMethodGrid">
+                  ${[
+                    { id: "Click", sub: "Onlayn to‘lov" },
+                    { id: "Payme", sub: "Onlayn to‘lov" },
+                    { id: "Naqd", sub: "Kuryerga naqd" },
+                  ]
+                    .map(
+                      (pm) => `
+                      <button type="button" class="pay-card ${state.selectedPayment === pm.id ? "selected" : ""}" data-pay="${pm.id}">
+                        <span>${pm.id}</span>
+                        <small>${pm.sub}</small>
+                      </button>
+                    `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            </form>
+          `;
+
+          footer.innerHTML = `
+            <div class="summary-rows">
+              <div class="summary-row"><span>Mahsulotlar</span><span>${formatUZS(totals.subtotal)}</span></div>
+              ${totals.discount > 0 ? `<div class="summary-row" style="color:var(--success);"><span>Chegirma (${esc(state.promo.code)})</span><span>-${formatUZS(totals.discount)}</span></div>` : ""}
+              <div class="summary-row"><span>Yetkazib berish</span><span>${totals.deliveryFee === 0 ? "BEPUL" : formatUZS(totals.deliveryFee)}</span></div>
+              <div class="summary-row total"><span>Jami to‘lov</span><span>${formatUZS(totals.total)}</span></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="submitOrderBtn">Buyurtmani tasdiqlash (${esc(state.selectedPayment)})</button>
+          `;
+
+          $("backToCartBtn").addEventListener("click", () => {
+            state.cartStep = "cart";
+            renderCartDrawer();
+          });
+
+          $("paymentMethodGrid").querySelectorAll(".pay-card").forEach((card) => {
+            card.addEventListener("click", () => {
+              state.selectedPayment = card.dataset.pay;
+              renderCartDrawer();
+            });
+          });
+
+          $("submitOrderBtn").addEventListener("click", submitOrder);
+          return;
+        }
+
+        // Default step: cart list + MAX10 promo
+        title.textContent = `Savat (${state.cart.reduce((a, b) => a + b.qty, 0)})`;
+        body.innerHTML = `
+          <div>
+            ${state.cart
+              .map(
+                (it, idx) => `
+                <div class="cart-item">
+                  <img class="cart-thumb" src="${esc(it.image_url)}" alt="${esc(it.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+                  <div class="cart-item-info">
+                    <div style="font-weight:700;font-size:14px;margin-bottom:2px;">${esc(it.title)}</div>
+                    <div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:8px;">O‘lcham: <strong>${esc(it.size)}</strong> • ${formatUZS(it.price)}</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                      <div class="qty-control">
+                        <button type="button" data-qty-dec="${idx}" aria-label="Kamaytirish">−</button>
+                        <span>${it.qty}</span>
+                        <button type="button" data-qty-inc="${idx}" aria-label="Ko'paytirish">+</button>
+                      </div>
+                      <button type="button" style="font-size:12.5px;color:var(--danger);font-weight:600;" data-cart-del="${idx}">O‘chirish</button>
+                    </div>
+                  </div>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+
+          <div class="promo-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;font-weight:700;">Promokod</span>
+              <button type="button" style="font-size:12px;font-weight:700;color:var(--navy);text-decoration:underline;" id="quickFillMax10">${esc(state.settings.promo_code || "MAX10")} (-${esc(state.settings.promo_discount_percent || 10)}%)</button>
+            </div>
+            <div class="promo-row">
+              <input type="text" class="input" id="promoInput" value="${esc(state.promo.code)}" placeholder="MAX10" style="text-transform:uppercase;" />
+              <button type="button" class="btn btn-primary btn-sm" style="height:42px;" id="applyPromoBtn">Qo‘llash</button>
+            </div>
+            <div id="promoMsg" style="font-size:12.5px;margin-top:6px;color:${state.promo.valid ? "var(--success)" : "var(--ink-secondary)"};">
+              ${state.promo.valid ? `✓ ${esc(state.promo.code)} faol (-${state.promo.discount_percent}% chegirma)` : "10% chegirma uchun MAX10 kodini kiriting"}
+            </div>
+          </div>
+        `;
+
+        footer.innerHTML = `
+          <div class="summary-rows">
+            <div class="summary-row"><span>Mahsulotlar</span><span>${formatUZS(totals.subtotal)}</span></div>
+            ${totals.discount > 0 ? `<div class="summary-row" style="color:var(--success);font-weight:600;"><span>Chegirma (${esc(state.promo.code)})</span><span>-${formatUZS(totals.discount)}</span></div>` : ""}
+            <div class="summary-row"><span>Yetkazib berish</span><span>${totals.deliveryFee === 0 ? "BEPUL" : formatUZS(totals.deliveryFee)}</span></div>
+            <div class="summary-row total"><span>Jami</span><span>${formatUZS(totals.total)}</span></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="proceedCheckoutBtn">Buyurtma berish</button>
+        `;
+
+        body.querySelectorAll("[data-qty-dec]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.qtyDec);
+            if (state.cart[idx].qty > 1) state.cart[idx].qty -= 1;
+            else state.cart.splice(idx, 1);
+            saveCart();
+            recalcPromo();
+            renderCartDrawer();
+          })
+        );
+        body.querySelectorAll("[data-qty-inc]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.qtyInc);
+            const item = state.cart[idx];
+            const avail = getLiveStock(item.product_id, item.size);
+            if (item.qty + 1 > avail) {
+              toast(`Omborda bu o‘lchamdan maksimum ${avail} dona mavjud`, "error");
+              return;
+            }
+            item.qty += 1;
+            saveCart();
+            recalcPromo();
+            renderCartDrawer();
+          })
+        );
+        body.querySelectorAll("[data-cart-del]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            state.cart.splice(Number(btn.dataset.cartDel), 1);
+            saveCart();
+            recalcPromo();
+            renderCartDrawer();
+          })
+        );
+
+        $("quickFillMax10").addEventListener("click", () => {
+          $("promoInput").value = state.settings.promo_code || "MAX10";
+          applyPromoCode();
+        });
+        $("applyPromoBtn").addEventListener("click", applyPromoCode);
+        $("proceedCheckoutBtn").addEventListener("click", () => {
+          state.cartStep = "checkout";
+          renderCartDrawer();
+        });
+      }
+
+      async function applyPromoCode() {
+        const code = ($("promoInput").value || "").trim().toUpperCase();
+        const subtotal = state.cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+        try {
+          const res = await api("/api/promo/validate", {
+            method: "POST",
+            body: JSON.stringify({ code, subtotal }),
+          });
+          state.promo = res;
+          toast(res.message, res.valid ? "success" : "error");
+          renderCartDrawer();
+        } catch (err) {
+          toast(err.message, "error");
+        }
+      }
+
+      async function submitOrder() {
+        const name = ($("coName").value || "").trim();
+        const phone = ($("coPhone").value || "").trim();
+        const address = ($("coAddress").value || "").trim();
+        const note = ($("coNote").value || "").trim();
+        if (name.length < 2 || phone.length < 7 || address.length < 4) {
+          toast("Iltimos, ism, telefon va manzilni to‘liq kiriting", "error");
+          return;
+        }
+        const btn = $("submitOrderBtn");
+        btn.disabled = true;
+        btn.textContent = "Yuborilmoqda...";
+
+        try {
+          const res = await api("/api/orders", {
+            method: "POST",
+            body: JSON.stringify({
+              customer_name: name,
+              customer_phone: phone,
+              delivery_address: address,
+              delivery_note: note,
+              payment_method: state.selectedPayment,
+              promo_code: state.promo.valid ? state.promo.code : "",
+              items: state.cart.map((it) => ({
+                product_id: it.product_id,
+                size: it.size,
+                qty: it.qty,
+              })),
+            }),
+          });
+          localStorage.setItem("mc_customer_name", name);
+          localStorage.setItem("mc_customer_phone", phone);
+          localStorage.setItem("mc_customer_address", address);
+
+          state.savedOrderCodes = [res.order.order_code, ...state.savedOrderCodes.filter((c) => c !== res.order.order_code)].slice(0, 25);
+          localStorage.setItem("mc_order_codes", JSON.stringify(state.savedOrderCodes));
+
+          state.lastOrder = res.order;
+          state.cart = [];
+          state.promo = { code: "", discount_percent: 0, discount_amount: 0, valid: false };
+          saveCart();
+          state.cartStep = "success";
+          renderCartDrawer();
+          toast("Buyurtma muvaffaqiyatli yaratildi!", "success");
+          // Refresh catalog stock
+          const fresh = await api("/api/products");
+          state.products = fresh.products || [];
+          applyCatalogFilters();
+        } catch (err) {
+          toast(err.message, "error");
+          btn.disabled = false;
+          btn.textContent = `Buyurtmani tasdiqlash (${state.selectedPayment})`;
+        }
+      }
+
+      // ==================== MY ORDERS ====================
+      async function openMyOrders(phoneQuery = "") {
+        openOverlay("ordersOverlay");
+        const container = $("myOrdersList");
+        container.innerHTML = `<p style="text-align:center;color:var(--ink-secondary);padding:24px;">Yuklanmoqda...</p>`;
+        try {
+          const params = new URLSearchParams();
+          if (state.savedOrderCodes.length) params.set("codes", state.savedOrderCodes.join(","));
+          if (phoneQuery.trim()) params.set("phone", phoneQuery.trim());
+          const data = await api("/api/orders/my?" + params.toString());
+          const orders = data.orders || [];
+          if (!orders.length) {
+            container.innerHTML = `<div class="empty-state" style="padding:36px 12px;"><h3>Buyurtmalar topilmadi</h3><p>Sizda hozircha buyurtma yo‘q yoki telefon raqamingiz orqali izlab ko‘ring.</p></div>`;
+            return;
+          }
+          container.innerHTML = orders
+            .map((o) => {
+              const stClass = o.status.split(" ")[0];
+              return `
+                <div class="order-card">
+                  <div class="order-head">
+                    <div>
+                      <span class="order-code">${esc(o.order_code)}</span>
+                      <span style="font-size:12px;color:var(--ink-muted);margin-left:8px;">${esc(o.created_at)}</span>
+                    </div>
+                    <span class="status-pill status-${esc(stClass)}">${esc(o.status)}</span>
+                  </div>
+                  <div style="font-size:13.5px;margin-bottom:8px;">
+                    ${o.items.map((it) => `<div>• ${esc(it.title)} (<strong>${esc(it.size)}</strong>) × ${it.qty} — ${formatUZS(it.price * it.qty)}</div>`).join("")}
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;">
+                    <span style="color:var(--ink-secondary);">To‘lov: <strong>${esc(o.payment_method)}</strong>${o.promo_code ? ` • Promokod: <strong>${esc(o.promo_code)}</strong>` : ""}</span>
+                    <strong style="color:var(--navy);font-size:15px;">${formatUZS(o.total_amount)}</strong>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        } catch (err) {
+          container.innerHTML = `<p style="color:var(--danger);text-align:center;">${esc(err.message)}</p>`;
+        }
+      }
+
+      // ==================== INTERNAL ADMIN / STAFF PANEL (STRICT RBAC) ====================
+      async function handleOpenAdmin() {
+        // Re-verify live auth status (supports auto-login via Telegram ADMIN_IDS & SQLite staff)
+        try {
+          const me = await api("/api/auth/me");
+          state.actor = me;
+          updateRoleButton();
+        } catch (_) {}
+
+        if (state.actor.role === "super_admin" || state.actor.role === "staff") {
+          openAdminPanel();
+        } else {
+          $("loginError").style.display = "none";
+          $("loginPassword").value = "";
+          openOverlay("adminLoginOverlay");
+        }
+      }
+
+      function openAdminPanel() {
+        const isSuper = state.actor.role === "super_admin";
+        const isStaff = state.actor.role === "staff";
+        if (!isSuper && !isStaff) {
+          toast("Ruxsat yo‘q", "error");
+          return;
+        }
+
+        $("adminRoleBadge").textContent = isSuper
+          ? `👑 Bosh Admin • ${state.actor.name}`
+          : `🧑‍💼 Xodim (Faqat Mahsulotlar) • ${state.actor.name}`;
+
+        // Show Logout button only when logged in with password
+        $("adminLogoutBtn").classList.toggle("hidden", state.actor.auth_method !== "password");
+
+        // STRICT RBAC TAB RENDERING:
+        // Super Admin sees all 5 tabs; Staff sees ONLY "Mahsulotlar"!
+        const tabs = isSuper
+          ? [
+              { id: "stats", label: "📊 Statistika & Audit" },
+              { id: "products", label: "👟 Mahsulotlar" },
+              { id: "orders", label: "📦 Buyurtmalar" },
+              { id: "staff", label: "🧑‍💼 Xodimlar" },
+              { id: "settings", label: "⚙️ Sozlamalar" },
+            ]
+          : [{ id: "products", label: "👟 Mahsulotlar (Xodim)" }];
+
+        if (!tabs.some((t) => t.id === state.adminTab)) {
+          state.adminTab = tabs[0].id;
+        }
+
+        $("adminTabs").innerHTML = tabs
+          .map(
+            (t) =>
+              `<button type="button" class="admin-tab ${state.adminTab === t.id ? "active" : ""}" data-admin-tab="${t.id}">${t.label}</button>`
+          )
+          .join("");
+
+        $("adminTabs").querySelectorAll(".admin-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.adminTab = btn.dataset.adminTab;
+            $("adminTabs").querySelectorAll(".admin-tab").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            loadAndRenderAdminTab();
+          });
+        });
+
+        openOverlay("adminPanelOverlay");
+        loadAndRenderAdminTab();
+      }
+
+      async function loadAndRenderAdminTab() {
+        const container = $("adminTabContent");
+        container.innerHTML = `<div class="panel-card" style="text-align:center;color:var(--ink-secondary);padding:40px;">Ma’lumotlar yuklanmoqda...</div>`;
+
+        try {
+          if (state.adminTab === "stats") {
+            const [stats, auditRes] = await Promise.all([
+              api("/api/admin/stats"),
+              api(`/api/admin/audit?role=${encodeURIComponent(state.auditFilterRole)}&action=${encodeURIComponent(state.auditFilterAction)}&limit=100`),
+            ]);
+            state.adminData.stats = stats;
+            state.adminData.audit = auditRes.logs || [];
+            renderStatsAndAuditTab();
+          } else if (state.adminTab === "products") {
+            const res = await api("/api/admin/products");
+            state.adminData.products = res.products || [];
+            renderAdminProductsTab();
+          } else if (state.adminTab === "orders") {
+            const q = state.orderFilterStatus !== "Barchasi" ? `?status=${encodeURIComponent(state.orderFilterStatus)}` : "";
+            const res = await api("/api/admin/orders" + q);
+            state.adminData.orders = res.orders || [];
+            renderAdminOrdersTab();
+          } else if (state.adminTab === "staff") {
+            const res = await api("/api/admin/staff");
+            state.adminData.staff = res.staff || [];
+            renderAdminStaffTab();
+          } else if (state.adminTab === "settings") {
+            const res = await api("/api/admin/settings");
+            state.adminData.settings = res.settings || {};
+            renderAdminSettingsTab();
+          }
+        } catch (err) {
+          container.innerHTML = `<div class="panel-card" style="color:var(--danger);font-weight:600;">${esc(err.message)}</div>`;
+        }
+      }
+
+      // ---- TAB 1: STATISTIKA & MOLIYAVIY AUDIT (SUPER ADMIN ONLY) ----
+      function formatAuditAction(action) {
+        const map = {
+          PRODUCT_CREATE: "Mahsulot qo‘shildi",
+          PRODUCT_UPDATE: "Mahsulot tahrirlandi",
+          PRODUCT_DELETE: "Mahsulot o‘chirildi",
+          ORDER_STATUS: "Buyurtma holati",
+          STAFF_ADD: "Xodim biriktirildi",
+          STAFF_REMOVE: "Xodim o‘chirildi",
+          SETTINGS_UPDATE: "Sozlamalar",
+          STORE_RESET: "Tizim reset",
+        };
+        return map[action] || action;
+      }
+
+      function formatAuditDetails(log) {
+        const d = log.details || {};
+        if (log.action === "PRODUCT_CREATE") {
+          return `Kategoriya: ${d.category || "-"} • Narx: ${formatUZS(d.price || 0)} • Qoldiq: ${d.total_stock ?? 0} dona`;
+        }
+        if (log.action === "PRODUCT_UPDATE" && d.changes) {
+          const parts = Object.entries(d.changes).map(([k, v]) => {
+            if (k === "price") return `Narx: ${formatUZS(v.old)} → ${formatUZS(v.new)}`;
+            if (k === "sizes") return `O‘lcham/Qoldiq yangilandi (Jami: ${d.total_stock ?? 0})`;
+            if (k === "image_url") return "Rasm yangilandi";
+            return `${k}: ${JSON.stringify(v.old)} → ${JSON.stringify(v.new)}`;
+          });
+          return parts.length ? parts.join(" • ") : `Jami qoldiq: ${d.total_stock ?? 0} dona`;
+        }
+        if (log.action === "ORDER_STATUS") {
+          return `${d.old_status || ""} → ${d.new_status || ""}`;
+        }
+        if (d.summary) return d.summary;
+        if (d.telegram_id) return `Telegram ID: ${d.telegram_id}`;
+        if (d.changed_keys) return `O‘zgarganlar: ${d.changed_keys.join(", ")}`;
+        return JSON.stringify(d);
+      }
+
+      function renderStatsAndAuditTab() {
+        const s = state.adminData.stats;
+        const k = s.kpi;
+        const maxCatRev = Math.max(1, ...s.category_stats.map((c) => c.revenue));
+
+        $("adminTabContent").innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Umumiy tushum</div>
+              <div class="kpi-value">${formatUZS(k.total_revenue)}</div>
+              <div class="kpi-sub">Yakunlangan: ${formatUZS(k.completed_revenue)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Buyurtmalar</div>
+              <div class="kpi-value">${k.total_orders}</div>
+              <div class="kpi-sub">Faol: ${k.active_orders} • Bekor: ${k.cancelled_orders}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">O‘rtacha chek</div>
+              <div class="kpi-value">${formatUZS(k.avg_order_value)}</div>
+              <div class="kpi-sub">MAX10 chegirma: ${formatUZS(k.total_discount_given)}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Ombor va Xodimlar</div>
+              <div class="kpi-value">${k.total_stock_units} dona</div>
+              <div class="kpi-sub">${k.active_products} ta tovar • ${k.staff_count} ta xodim</div>
+            </div>
+          </div>
+
+          <div class="two-col" style="margin-bottom:20px;">
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-card-head">
+                <h3 class="panel-card-title">Kategoriyalar bo‘yicha tushum grafigi</h3>
+              </div>
+              ${s.category_stats
+                .map((cat) => {
+                  const width = Math.max(4, Math.round((cat.revenue / maxCatRev) * 100));
+                  return `
+                    <div class="chart-bar-row">
+                      <div class="chart-bar-meta">
+                        <span>${esc(cat.category)} (${cat.product_count} tovar • ${cat.stock_units} dona)</span>
+                        <span style="color:var(--navy);">${formatUZS(cat.revenue)} (${cat.share_percent}%)</span>
+                      </div>
+                      <div class="chart-track">
+                        <div class="chart-fill" style="width:${width}%;"></div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>
+
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-card-head">
+                <h3 class="panel-card-title">To‘lov usullari &amp; Kam qoldiq</h3>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+                ${Object.entries(s.payment_breakdown)
+                  .map(
+                    ([pm, info]) => `
+                    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;">
+                      <div style="font-weight:700;font-size:13px;color:var(--navy);">${esc(pm)}</div>
+                      <div style="font-size:12px;color:var(--ink-secondary);">${info.count} ta</div>
+                      <div style="font-size:11.5px;font-weight:700;margin-top:2px;">${formatUZS(info.revenue)}</div>
+                    </div>
+                  `
+                  )
+                  .join("")}
+              </div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--ink-secondary);margin-bottom:8px;">Kam qolgan o‘lchamlar (≤ 2 dona)</div>
+              ${
+                s.low_stock.length
+                  ? s.low_stock
+                      .slice(0, 5)
+                      .map(
+                        (item) => `
+                        <div style="display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--border);gap:8px;">
+                          <span style="font-weight:600;">${esc(item.title)}</span>
+                          <span style="color:var(--danger);font-family:var(--font-mono);">${Object.entries(item.low_sizes).map(([sz, q]) => `${sz}:${q}`).join(" ")}</span>
+                        </div>
+                      `
+                      )
+                      .join("")
+                  : `<div style="font-size:13px;color:var(--success);">Barcha o‘lchamlar yetarli!</div>`
+              }
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3 class="panel-card-title">Moliyaviy va Amallar Audit Jurnali</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select class="select" id="auditRoleFilter" style="width:auto;height:36px;font-size:13px;">
+                  <option value="all" ${state.auditFilterRole === "all" ? "selected" : ""}>Barcha rollar</option>
+                  <option value="super_admin" ${state.auditFilterRole === "super_admin" ? "selected" : ""}>Bosh Admin</option>
+                  <option value="staff" ${state.auditFilterRole === "staff" ? "selected" : ""}>Xodimlar (Staff)</option>
+                </select>
+                <select class="select" id="auditActionFilter" style="width:auto;height:36px;font-size:13px;">
+                  <option value="all" ${state.auditFilterAction === "all" ? "selected" : ""}>Barcha amallar</option>
+                  <option value="PRODUCT_CREATE" ${state.auditFilterAction === "PRODUCT_CREATE" ? "selected" : ""}>Mahsulot qo‘shish</option>
+                  <option value="PRODUCT_UPDATE" ${state.auditFilterAction === "PRODUCT_UPDATE" ? "selected" : ""}>Mahsulot tahrirlash</option>
+                  <option value="PRODUCT_DELETE" ${state.auditFilterAction === "PRODUCT_DELETE" ? "selected" : ""}>Mahsulot o‘chirish</option>
+                  <option value="ORDER_STATUS" ${state.auditFilterAction === "ORDER_STATUS" ? "selected" : ""}>Buyurtma statusi</option>
+                  <option value="STAFF_ADD" ${state.auditFilterAction === "STAFF_ADD" ? "selected" : ""}>Xodim qo‘shish</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Vaqt (UTC)</th>
+                    <th>Kim bajardi</th>
+                    <th>Amal</th>
+                    <th>Mahsulot / Obyekt</th>
+                    <th>Tafsilotlar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    state.adminData.audit.length
+                      ? state.adminData.audit
+                          .map(
+                            (log) => `
+                            <tr>
+                              <td style="font-family:var(--font-mono);font-size:12px;white-space:nowrap;">${esc(log.created_at)}</td>
+                              <td>
+                                <div style="font-weight:700;">${esc(log.actor_name)}</div>
+                                <span class="role-chip ${log.actor_role === "staff" ? "role-chip-staff" : "role-chip-super"}">
+                                  ${log.actor_role === "staff" ? "Xodim" : "Bosh Admin"}${log.actor_telegram_id ? " • " + log.actor_telegram_id : ""}
+                                </span>
+                              </td>
+                              <td><strong>${esc(formatAuditAction(log.action))}</strong></td>
+                              <td>${esc(log.entity_title)}</td>
+                              <td style="font-size:12.5px;color:var(--ink-secondary);max-width:320px;">${esc(formatAuditDetails(log))}</td>
+                            </tr>
+                          `
+                          )
+                          .join("")
+                      : `<tr><td colspan="5" style="text-align:center;color:var(--ink-secondary);padding:24px;">Audit yozuvlari topilmadi</td></tr>`
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        $("auditRoleFilter").addEventListener("change", (e) => {
+          state.auditFilterRole = e.target.value;
+          loadAndRenderAdminTab();
+        });
+        $("auditActionFilter").addEventListener("change", (e) => {
+          state.auditFilterAction = e.target.value;
+          loadAndRenderAdminTab();
+        });
+      }
+
+      // ---- TAB 2: MAHSULOTLAR (SUPER ADMIN & STAFF) ----
+      function renderAdminProductsTab() {
+        const isSuper = state.actor.role === "super_admin";
+        const q = state.adminProductSearch.trim().toLowerCase();
+        const products = state.adminData.products.filter((p) =>
+          !q ? true : (p.title + " " + p.category + " " + p.color).toLowerCase().includes(q)
+        );
+
+        $("adminTabContent").innerHTML = `
+          ${
+            !isSuper
+              ? `<div class="staff-notice">
+                   <strong>Xodim rejimi faol:</strong> Siz yangi mahsulot qo‘shishingiz, rasm yuklashingiz va o‘lcham/qoldiqlarni tahrirlashingiz mumkin. Har bir o‘zgarish Bosh Adminning Audit jurnalida qayd etiladi.
+                 </div>`
+              : ""
+          }
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:220px;">
+                <input type="text" class="input" id="adminProdSearchInput" value="${esc(state.adminProductSearch)}" placeholder="Mahsulot nomi yoki kategoriya bo‘yicha izlash..." style="max-width:340px;" />
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="addNewProductBtn" style="height:40px;">+ Yangi mahsulot</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mahsulot</th>
+                    <th>Kategoriya</th>
+                    <th>Narx</th>
+                    <th>O‘lchamlar / Qoldiq</th>
+                    <th>Oxirgi tahrir</th>
+                    <th>Amallar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    products.length
+                      ? products
+                          .map(
+                            (p) => `
+                            <tr>
+                              <td>
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                  <img src="${esc(p.image_url)}" alt="${esc(p.title)}" style="width:46px;height:46px;border-radius:8px;object-fit:cover;background:var(--surface);" onerror="this.src='${FALLBACK_IMG}'" />
+                                  <div>
+                                    <div style="font-weight:700;">${esc(p.title)}</div>
+                                    <div style="font-size:12px;color:var(--ink-secondary);">${esc(p.color || p.subtitle)} ${!p.is_active ? "• <span style='color:var(--danger);'>Nofaol</span>" : ""}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td>${esc(p.category)}</td>
+                              <td style="white-space:nowrap;">
+                                <strong>${formatUZS(p.price)}</strong>
+                                ${p.old_price ? `<div style="font-size:11.5px;color:var(--ink-muted);text-decoration:line-through;">${formatUZS(p.old_price)}</div>` : ""}
+                              </td>
+                              <td>
+                                <div style="font-weight:700;color:${p.total_stock <= 3 ? "var(--danger)" : "var(--navy)"};">${p.total_stock} dona</div>
+                                <div style="font-size:11.5px;color:var(--ink-secondary);font-family:var(--font-mono);">${Object.entries(p.sizes).map(([sz, q]) => `${sz}:${q}`).join(" ")}</div>
+                              </td>
+                              <td style="font-size:12px;color:var(--ink-secondary);">
+                                <div>${esc(p.updated_by)}</div>
+                                <div>${esc(p.updated_at)}</div>
+                              </td>
+                              <td style="white-space:nowrap;">
+                                <button type="button" class="btn btn-outline btn-sm" data-edit-prod="${p.id}">Tahrirlash</button>
+                                ${
+                                  isSuper
+                                    ? `<button type="button" class="btn btn-danger btn-sm" style="margin-left:6px;" data-del-prod="${p.id}">O‘chirish</button>`
+                                    : ""
+                                }
+                              </td>
+                            </tr>
+                          `
+                          )
+                          .join("")
+                      : `<tr><td colspan="6" style="text-align:center;color:var(--ink-secondary);padding:24px;">Mahsulotlar topilmadi</td></tr>`
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        $("adminProdSearchInput").addEventListener("input", (e) => {
+          state.adminProductSearch = e.target.value;
+          renderAdminProductsTab();
+          const inp = $("adminProdSearchInput");
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        });
+
+        $("addNewProductBtn").addEventListener("click", () => openProductEditor(null));
+        $("adminTabContent").querySelectorAll("[data-edit-prod]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            const prod = state.adminData.products.find((p) => p.id === Number(btn.dataset.editProd));
+            openProductEditor(prod);
+          })
+        );
+        $("adminTabContent").querySelectorAll("[data-del-prod]").forEach((btn) =>
+          btn.addEventListener("click", async () => {
+            const pid = Number(btn.dataset.delProd);
+            if (!confirm("Ushbu mahsulotni o‘chirishni tasdiqlaysizmi?")) return;
+            try {
+              await api(`/api/admin/products/${pid}`, { method: "DELETE" });
+              toast("Mahsulot o‘chirildi", "success");
+              await refreshStorefrontAndAdmin();
+            } catch (err) {
+              toast(err.message, "error");
+            }
+          })
+        );
+      }
+
+      // Product Editor Modal helpers
+      function addSizeEditorRow(size = "", qty = 5) {
+        const row = document.createElement("div");
+        row.className = "size-editor-row";
+        row.innerHTML = `
+          <input type="text" class="input size-key" value="${esc(size)}" placeholder="O‘lcham (masalan: 42 yoki L)" required />
+          <input type="number" class="input size-qty" value="${Number(qty)}" min="0" placeholder="Soni" required />
+          <button type="button" class="close-btn remove-size-row" aria-label="O'chirish">✕</button>
+        `;
+        row.querySelector(".remove-size-row").addEventListener("click", () => row.remove());
+        $("sizeEditorRows").appendChild(row);
+      }
+
+      function openProductEditor(product) {
+        $("productFormTitle").textContent = product ? "Mahsulotni tahrirlash" : "Yangi mahsulot qo‘shish";
+        $("pfId").value = product ? product.id : "";
+        $("pfTitle").value = product ? product.title : "";
+        $("pfSubtitle").value = product ? product.subtitle : "";
+        $("pfCategory").value = product ? product.category : "Krossovkalar";
+        $("pfColor").value = product ? product.color : "";
+        $("pfPrice").value = product ? product.price : "";
+        $("pfOldPrice").value = product && product.old_price ? product.old_price : "";
+        $("pfBadge").value = product ? product.badge : "";
+        $("pfActive").checked = product ? product.is_active : true;
+        $("pfImageUrl").value = product ? product.image_url : "";
+        $("pfImagePreview").src = product && product.image_url ? product.image_url : FALLBACK_IMG;
+        $("pfUploadStatus").textContent = "";
+        $("pfDescription").value = product ? product.description : "";
+
+        $("sizeEditorRows").innerHTML = "";
+        const entries = product && product.sizes ? Object.entries(product.sizes) : [["40", 5], ["41", 5], ["42", 5], ["43", 3]];
+        entries.forEach(([k, v]) => addSizeEditorRow(k, v));
+
+        openOverlay("productFormOverlay");
+      }
+
+      // ---- TAB 3: BUYURTMALAR NAZORATI (SUPER ADMIN ONLY) ----
+      function renderAdminOrdersTab() {
+        const statuses = ["Barchasi", "Yangi", "Tasdiqlandi", "Yetkazilmoqda", "Yakunlandi", "Bekor qilindi"];
+        $("adminTabContent").innerHTML = `
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3 class="panel-card-title">Buyurtmalar nazorati (${state.adminData.orders.length})</h3>
+              <div class="category-pills" style="margin:0;">
+                ${statuses
+                  .map(
+                    (st) =>
+                      `<button type="button" class="cat-pill ${state.orderFilterStatus === st ? "active" : ""}" data-ord-filter="${esc(st)}">${esc(st)}</button>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            ${
+              state.adminData.orders.length
+                ? state.adminData.orders
+                    .map((o) => {
+                      const stClass = o.status.split(" ")[0];
+                      return `
+                        <div class="order-card">
+                          <div class="order-head">
+                            <div>
+                              <span class="order-code">${esc(o.order_code)}</span>
+                              <span style="font-size:12px;color:var(--ink-muted);margin-left:8px;">${esc(o.created_at)}</span>
+                              ${o.telegram_user_id ? `<span class="role-chip role-chip-super" style="margin-left:6px;">TG: ${o.telegram_user_id}</span>` : ""}
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                              <span class="status-pill status-${esc(stClass)}">${esc(o.status)}</span>
+                              <select class="select" style="width:auto;height:34px;font-size:12.5px;font-weight:600;" data-order-status-id="${o.id}">
+                                ${["Yangi", "Tasdiqlandi", "Yetkazilmoqda", "Yakunlandi", "Bekor qilindi"]
+                                  .map((st) => `<option value="${esc(st)}" ${o.status === st ? "selected" : ""}>${esc(st)}</option>`)
+                                  .join("")}
+                              </select>
+                            </div>
+                          </div>
+                          <div class="two-col" style="font-size:13.5px;margin-bottom:8px;">
+                            <div>
+                              <div><strong>Mijoz:</strong> ${esc(o.customer_name)} (${esc(o.customer_phone)})</div>
+                              <div><strong>Manzil:</strong> ${esc(o.delivery_address)}</div>
+                              ${o.delivery_note ? `<div style="color:var(--ink-secondary);"><strong>Izoh:</strong> ${esc(o.delivery_note)}</div>` : ""}
+                            </div>
+                            <div>
+                              ${o.items.map((it) => `<div>• ${esc(it.title)} (${esc(it.size)}) × ${it.qty} — ${formatUZS(it.price * it.qty)}</div>`).join("")}
+                            </div>
+                          </div>
+                          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;">
+                            <span>To‘lov: <strong>${esc(o.payment_method)}</strong>${o.promo_code ? ` • Promokod: <strong>${esc(o.promo_code)}</strong> (-${formatUZS(o.discount_amount)})` : ""}</span>
+                            <strong style="color:var(--navy);font-size:15px;">Jami: ${formatUZS(o.total_amount)}</strong>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")
+                : `<div class="empty-state" style="padding:36px;"><h3>Buyurtmalar topilmadi</h3></div>`
+            }
+          </div>
+        `;
+
+        $("adminTabContent").querySelectorAll("[data-ord-filter]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            state.orderFilterStatus = btn.dataset.ordFilter;
+            loadAndRenderAdminTab();
+          })
+        );
+
+        $("adminTabContent").querySelectorAll("[data-order-status-id]").forEach((sel) =>
+          sel.addEventListener("change", async () => {
+            const oid = Number(sel.dataset.orderStatusId);
+            const newStatus = sel.value;
+            try {
+              const res = await api(`/api/admin/orders/${oid}/status`, {
+                method: "PATCH",
+                body: JSON.stringify({ status: newStatus }),
+              });
+              toast(
+                res.notified
+                  ? `Holat «${newStatus}» ga o‘zgardi va mijozga Telegram xabari yuborildi!`
+                  : `Holat «${newStatus}» ga o‘zgartirildi`,
+                "success"
+              );
+              await refreshStorefrontAndAdmin();
+            } catch (err) {
+              toast(err.message, "error");
+              loadAndRenderAdminTab();
+            }
+          })
+        );
+      }
+
+      // ---- TAB 4: XODIMLAR (SUPER ADMIN ONLY) ----
+      function renderAdminStaffTab() {
+        $("adminTabContent").innerHTML = `
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3 class="panel-card-title">Yangi xodim biriktirish (Staff RBAC)</h3>
+            </div>
+            <p style="font-size:13.5px;color:var(--ink-secondary);margin-bottom:14px;">
+              Biriktirilgan xodim o‘z Telegram hisobi orqali Mini App’ga kirganda avtomatik taniladi va <strong>faqat Mahsulotlar bo‘limiga</strong> (qo‘shish, rasm/o‘lcham/qoldiq tahrirlash) kira oladi. Xodim botga <code>/myid</code> yuborib o‘z Telegram ID raqamini bilishi mumkin.
+            </p>
+            <form id="addStaffForm" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;align-items:end;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="staffTgId">Telegram ID *</label>
+                <input type="number" class="input" id="staffTgId" required min="1" placeholder="Masalan: 745123456" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="staffName">Xodim ismi *</label>
+                <input type="text" class="input" id="staffName" required placeholder="Azizbek Toshmatov" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label" for="staffPos">Lavozimi</label>
+                <input type="text" class="input" id="staffPos" value="Mahsulot menejeri" placeholder="Ombor menejeri" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="height:42px;">+ Xodimni biriktirish</button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3 class="panel-card-title">Biriktirilgan xodimlar (${state.adminData.staff.length})</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ism</th>
+                    <th>Telegram ID</th>
+                    <th>Lavozim</th>
+                    <th>Audit amallari</th>
+                    <th>Qo‘shilgan sana</th>
+                    <th>Amal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    state.adminData.staff.length
+                      ? state.adminData.staff
+                          .map(
+                            (st) => `
+                            <tr>
+                              <td><strong>${esc(st.name)}</strong></td>
+                              <td style="font-family:var(--font-mono);font-weight:600;color:var(--navy);">${st.telegram_id}</td>
+                              <td>${esc(st.position)}</td>
+                              <td><span class="role-chip role-chip-staff">${st.actions_count} ta amal</span></td>
+                              <td style="font-size:12.5px;color:var(--ink-secondary);">${esc(st.created_at)}</td>
+                              <td>
+                                <button type="button" class="btn btn-danger btn-sm" data-del-staff="${st.id}">O‘chirish</button>
+                              </td>
+                            </tr>
+                          `
+                          )
+                          .join("")
+                      : `<tr><td colspan="6" style="text-align:center;color:var(--ink-secondary);padding:24px;">Hozircha biriktirilgan xodim yo‘q</td></tr>`
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        $("addStaffForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            await api("/api/admin/staff", {
+              method: "POST",
+              body: JSON.stringify({
+                telegram_id: Number($("staffTgId").value),
+                name: $("staffName").value.trim(),
+                position: $("staffPos").value.trim() || "Mahsulot menejeri",
+              }),
+            });
+            toast("Xodim muvaffaqiyatli biriktirildi!", "success");
+            loadAndRenderAdminTab();
+          } catch (err) {
+            toast(err.message, "error");
+          }
+        });
+
+        $("adminTabContent").querySelectorAll("[data-del-staff]").forEach((btn) =>
+          btn.addEventListener("click", async () => {
+            if (!confirm("Xodim ruxsatini bekor qilib, ro‘yxatdan o‘chirasizmi?")) return;
+            try {
+              await api(`/api/admin/staff/${btn.dataset.delStaff}`, { method: "DELETE" });
+              toast("Xodim o‘chirildi", "success");
+              loadAndRenderAdminTab();
+            } catch (err) {
+              toast(err.message, "error");
+            }
+          })
+        );
+      }
+
+      // ---- TAB 5: SAYT / BANNER SOZLAMALARI & RESET (SUPER ADMIN ONLY) ----
+      function renderAdminSettingsTab() {
+        const s = state.adminData.settings;
+        $("adminTabContent").innerHTML = `
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3 class="panel-card-title">Sayt va Banner sozlamalari</h3>
+            </div>
+            <form id="settingsForm">
+              <div class="form-group">
+                <label class="form-label" for="setAnnouncement">Yuqori e’lon satri</label>
+                <input type="text" class="input" id="setAnnouncement" value="${esc(s.announcement || "")}" />
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="setHeroEyebrow">Banner ustki sarlavha</label>
+                  <input type="text" class="input" id="setHeroEyebrow" value="${esc(s.hero_eyebrow || "")}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setHeroCta">Banner tugma matni</label>
+                  <input type="text" class="input" id="setHeroCta" value="${esc(s.hero_cta || "")}" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setHeroTitle">Banner asosiy sarlavhasi</label>
+                <input type="text" class="input" id="setHeroTitle" value="${esc(s.hero_title || "")}" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setHeroSubtitle">Banner tavsifi</label>
+                <textarea class="textarea" id="setHeroSubtitle">${esc(s.hero_subtitle || "")}</textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Banner rasmi (URL yoki qurilmadan yuklash)</label>
+                <div class="upload-zone">
+                  <img id="setHeroPreview" class="upload-preview" src="${esc(s.hero_image || "")}" alt="Banner" onerror="this.src='${FALLBACK_IMG}'" />
+                  <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px;">
+                    <input type="text" class="input" id="setHeroImage" value="${esc(s.hero_image || "")}" />
+                    <label class="btn btn-outline btn-sm" style="cursor:pointer;width:fit-content;">
+                      📁 Banner rasmini yuklash
+                      <input type="file" id="setHeroFile" accept="image/*" style="display:none;" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="setPromoCode">Promokod</label>
+                  <input type="text" class="input" id="setPromoCode" value="${esc(s.promo_code || "MAX10")}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setPromoPct">Promokod chegirmasi (%)</label>
+                  <input type="number" class="input" id="setPromoPct" value="${esc(s.promo_discount_percent || "10")}" min="0" max="90" />
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="setDeliveryFee">Yetkazib berish narxi (so‘m)</label>
+                  <input type="number" class="input" id="setDeliveryFee" value="${esc(s.delivery_fee || "35000")}" min="0" step="5000" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setFreeThreshold">Bepul yetkazish chegarasi (so‘m)</label>
+                  <input type="number" class="input" id="setFreeThreshold" value="${esc(s.free_delivery_threshold || "1000000")}" min="0" step="50000" />
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="setPhone">Aloqa telefoni</label>
+                  <input type="text" class="input" id="setPhone" value="${esc(s.contact_phone || "")}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setTelegram">Telegram</label>
+                  <input type="text" class="input" id="setTelegram" value="${esc(s.contact_telegram || "")}" />
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="setInstagram">Instagram</label>
+                  <input type="text" class="input" id="setInstagram" value="${esc(s.contact_instagram || "")}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="setAddress">Manzil</label>
+                  <input type="text" class="input" id="setAddress" value="${esc(s.store_address || "")}" />
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Sozlamalarni saqlash</button>
+            </form>
+          </div>
+
+          <div class="panel-card" style="border-color:#FECACA;background:#FFFBFB;">
+            <div class="panel-card-head">
+              <h3 class="panel-card-title" style="color:var(--danger);">Standart holatga qaytarish (Reset)</h3>
+            </div>
+            <p style="font-size:13.5px;color:var(--ink-secondary);margin-bottom:14px;">
+              Ushbu amal katalog va banner sozlamalarini MAXCOMFORT standart ko‘rinishiga tiklaydi.
+            </p>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px;font-size:13.5px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="resetClearOrders" /> Buyurtmalarni ham tozalash
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="resetClearStaff" /> Xodimlar ro‘yxatini ham tozalash
+              </label>
+            </div>
+            <button type="button" class="btn btn-danger" id="resetStoreBtn">Do‘konni Reset qilish</button>
+          </div>
+        `;
+
+        $("setHeroFile").addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const fd = new FormData();
+          fd.append("file", file);
+          try {
+            const res = await api("/api/admin/upload", { method: "POST", body: fd });
+            $("setHeroImage").value = res.url;
+            $("setHeroPreview").src = res.url;
+            toast("Banner rasmi yuklandi!", "success");
+          } catch (err) {
+            toast(err.message, "error");
+          }
+        });
+
+        $("settingsForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const res = await api("/api/admin/settings", {
+              method: "PUT",
+              body: JSON.stringify({
+                settings: {
+                  announcement: $("setAnnouncement").value,
+                  hero_eyebrow: $("setHeroEyebrow").value,
+                  hero_title: $("setHeroTitle").value,
+                  hero_subtitle: $("setHeroSubtitle").value,
+                  hero_cta: $("setHeroCta").value,
+                  hero_image: $("setHeroImage").value,
+                  promo_code: $("setPromoCode").value.trim().toUpperCase(),
+                  promo_discount_percent: $("setPromoPct").value,
+                  delivery_fee: $("setDeliveryFee").value,
+                  free_delivery_threshold: $("setFreeThreshold").value,
+                  contact_phone: $("setPhone").value,
+                  contact_telegram: $("setTelegram").value,
+                  contact_instagram: $("setInstagram").value,
+                  store_address: $("setAddress").value,
+                },
+              }),
+            });
+            applySettings(res.settings);
+            toast("Sozlamalar saqlandi!", "success");
+          } catch (err) {
+            toast(err.message, "error");
+          }
+        });
+
+        $("resetStoreBtn").addEventListener("click", async () => {
+          if (!confirm("Haqiqatan ham do‘kon katalogi va sozlamalarini standart holatga qaytarmoqchimisiz?")) return;
+          try {
+            const res = await api("/api/admin/reset", {
+              method: "POST",
+              body: JSON.stringify({
+                clear_orders: $("resetClearOrders").checked,
+                clear_staff: $("resetClearStaff").checked,
+              }),
+            });
+            applySettings(res.settings);
+            toast("Do‘kon muvaffaqiyatli tiklandi!", "success");
+            await refreshStorefrontAndAdmin();
+          } catch (err) {
+            toast(err.message, "error");
+          }
+        });
+      }
+
+      async function refreshStorefrontAndAdmin() {
+        const fresh = await api("/api/products");
+        state.products = fresh.products || [];
+        applyCatalogFilters();
+        if ($("adminPanelOverlay").classList.contains("open")) {
+          await loadAndRenderAdminTab();
+        }
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      // Close overlays (delegated for both static & dynamically rendered buttons)
+      document.addEventListener("click", (e) => {
+        const closeBtn = e.target.closest("[data-close]");
+        if (closeBtn) {
+          closeOverlay(closeBtn.dataset.close);
+        }
+      });
+      document.querySelectorAll(".overlay").forEach((ov) => {
+        ov.addEventListener("click", (e) => {
+          if (e.target === ov) closeOverlay(ov.id);
+        });
+      });
+
+      // Promo copy helpers
+      function copyPromo() {
+        const code = state.settings.promo_code || "MAX10";
+        if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+        toast(`${code} promokodi nusxalandi — savatda 10% chegirma oling!`, "success");
+      }
+      $("copyPromoTopBtn").addEventListener("click", copyPromo);
+      $("heroPromoBtn").addEventListener("click", copyPromo);
+
+      $("heroCtaBtn").addEventListener("click", () => {
+        $("catalogSection").scrollIntoView({ behavior: "smooth" });
+      });
+
+      // Search, Filter, Sort
+      $("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        $("searchClearBtn").classList.toggle("visible", state.search.length > 0);
+        applyCatalogFilters();
+      });
+      $("searchClearBtn").addEventListener("click", () => {
+        state.search = "";
+        $("searchInput").value = "";
+        $("searchClearBtn").classList.remove("visible");
+        applyCatalogFilters();
+      });
+      $("sortSelect").addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        applyCatalogFilters();
+      });
+      $("inStockOnlyToggle").addEventListener("change", (e) => {
+        state.inStockOnly = e.target.checked;
+        applyCatalogFilters();
+      });
+      $("categoryPills").querySelectorAll(".cat-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.category = pill.dataset.cat;
+          $("categoryPills").querySelectorAll(".cat-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          applyCatalogFilters();
+        });
+      });
+
+      // Product Grid click delegation
+      $("productGrid").addEventListener("click", (e) => {
+        const wishBtn = e.target.closest("[data-wish-id]");
+        if (wishBtn) {
+          e.stopPropagation();
+          toggleWishlist(Number(wishBtn.dataset.wishId));
+          return;
+        }
+        const card = e.target.closest("[data-product-id]");
+        if (card) {
+          openProductDetail(Number(card.dataset.productId));
+        }
+      });
+
+      // Header Drawers & Modals
+      $("openWishlistBtn").addEventListener("click", () => {
+        renderWishlistDrawer();
+        openOverlay("wishlistOverlay");
+      });
+      $("openCartBtn").addEventListener("click", () => {
+        if (state.cartStep === "success") state.cartStep = "cart";
+        renderCartDrawer();
+        openOverlay("cartOverlay");
+      });
+      $("openOrdersBtn").addEventListener("click", () => openMyOrders());
+      $("ordersSearchBtn").addEventListener("click", () => openMyOrders($("ordersPhoneSearch").value));
+
+      // Admin open / login / logout
+      $("openAdminBtn").addEventListener("click", handleOpenAdmin);
+      $("closeAdminPanelBtn").addEventListener("click", () => closeOverlay("adminPanelOverlay"));
+
+      $("adminLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = $("loginError");
+        errEl.style.display = "none";
+        try {
+          const res = await api("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: $("loginUsername").value.trim(),
+              password: $("loginPassword").value,
+            }),
+          });
+          state.adminToken = res.token;
+          localStorage.setItem("mc_admin_token", res.token);
+          state.actor = res.actor;
+          updateRoleButton();
+          closeOverlay("adminLoginOverlay");
+          openAdminPanel();
+          toast("Bosh Admin paneliga xush kelibsiz!", "success");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.style.display = "block";
+        }
+      });
+
+      $("adminLogoutBtn").addEventListener("click", async () => {
+        state.adminToken = "";
+        localStorage.removeItem("mc_admin_token");
+        closeOverlay("adminPanelOverlay");
+        await bootstrap();
+        toast("Admin sessiyasidan chiqildi");
+      });
+
+      // Product Editor form events
+      $("pfImageUrl").addEventListener("input", (e) => {
+        $("pfImagePreview").src = e.target.value.trim() || FALLBACK_IMG;
+      });
+      $("pfImagePreview").addEventListener("error", () => {
+        $("pfImagePreview").src = FALLBACK_IMG;
+      });
+      $("pfImageFile").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        $("pfUploadStatus").textContent = "Yuklanmoqda...";
+        const fd = new FormData();
+        fd.append("file", file);
+        try {
+          const res = await api("/api/admin/upload", { method: "POST", body: fd });
+          $("pfImageUrl").value = res.url;
+          $("pfImagePreview").src = res.url;
+          $("pfUploadStatus").textContent = "✓ Yuklandi";
+          toast("Rasm qurilmadan muvaffaqiyatli yuklandi!", "success");
+        } catch (err) {
+          $("pfUploadStatus").textContent = "Xatolik!";
+          toast(err.message, "error");
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      $("addSizeRowBtn").addEventListener("click", () => addSizeEditorRow("", 5));
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("sizeEditorRows").innerHTML = "";
+          const preset = btn.dataset.preset;
+          if (preset === "shoes") ["39", "40", "41", "42", "43", "44"].forEach((s) => addSizeEditorRow(s, 5));
+          else if (preset === "apparel") ["S", "M", "L", "XL"].forEach((s) => addSizeEditorRow(s, 8));
+          else addSizeEditorRow("OS", 12);
+        });
+      });
+
+      $("productEditorForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const sizes = {};
+        $("sizeEditorRows").querySelectorAll(".size-editor-row").forEach((row) => {
+          const k = row.querySelector(".size-key").value.trim();
+          const v = Math.max(0, Number(row.querySelector(".size-qty").value || 0));
+          if (k) sizes[k] = v;
+        });
+        if (!Object.keys(sizes).length) {
+          toast("Kamida bitta o‘lcham kiriting", "error");
+          return;
+        }
+
+        const payload = {
+          title: $("pfTitle").value.trim(),
+          subtitle: $("pfSubtitle").value.trim(),
+          category: $("pfCategory").value,
+          color: $("pfColor").value.trim(),
+          price: Number($("pfPrice").value),
+          old_price: $("pfOldPrice").value ? Number($("pfOldPrice").value) : null,
+          badge: $("pfBadge").value,
+          is_active: $("pfActive").checked,
+          image_url: $("pfImageUrl").value.trim(),
+          description: $("pfDescription").value.trim(),
+          sizes,
+        };
+
+        const editId = $("pfId").value;
+        try {
+          if (editId) {
+            await api(`/api/admin/products/${editId}`, {
+              method: "PUT",
+              body: JSON.stringify(payload),
+            });
+            toast("Mahsulot yangilandi va audit jurnaliga yozildi!", "success");
+          } else {
+            await api("/api/admin/products", {
+              method: "POST",
+              body: JSON.stringify(payload),
+            });
+            toast("Yangi mahsulot qo‘shildi va audit jurnaliga yozildi!", "success");
+          }
+          closeOverlay("productFormOverlay");
+          await refreshStorefrontAndAdmin();
+        } catch (err) {
+          toast(err.message, "error");
+        }
+      });
+
+      // Boot app
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
