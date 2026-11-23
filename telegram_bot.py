@@ -52,7 +52,13 @@ def get_bot_token() -> str:
 
 
 def get_webapp_url() -> str:
-    return os.getenv("WEBAPP_URL", "https://example.com").strip()
+    explicit = os.getenv("WEBAPP_URL", "").strip()
+    if explicit and "your-domain.example.com" not in explicit:
+        return explicit.rstrip("/")
+    railway_domain = os.getenv("RAILWAY_PUBLIC_DOMAIN", "").strip()
+    if railway_domain:
+        return f"https://{railway_domain}".rstrip("/")
+    return explicit or "https://example.com"
 
 
 def get_admin_ids() -> Set[int]:

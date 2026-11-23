@@ -41,7 +41,10 @@ logger = logging.getLogger("maxcomfort.server")
 
 BASE_DIR = Path(__file__).resolve().parent
 PUBLIC_DIR = BASE_DIR / "public"
-UPLOAD_DIR = PUBLIC_DIR / "uploads"
+_raw_upload_dir = os.getenv("UPLOAD_DIR", "").strip()
+UPLOAD_DIR = Path(_raw_upload_dir) if _raw_upload_dir else (PUBLIC_DIR / "uploads")
+if not UPLOAD_DIR.is_absolute():
+    UPLOAD_DIR = BASE_DIR / UPLOAD_DIR
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}

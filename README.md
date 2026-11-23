@@ -118,6 +118,23 @@ docker run -d --name maxcomfort \
 
 ---
 
+## Railway'da ishga tushirish (Tavsiya etiladi)
+
+Loyiha Railway uchun to‘liq tayyorlangan ([`railway.json`](railway.json), [`Dockerfile`](Dockerfile), dinamik `$PORT` va bitta Volume qo‘llab-quvvatlashi).
+
+1. [railway.app](https://railway.app) → **New Project → Deploy from GitHub Repo** → `xojiboyev9-tech/maxcomfortv1` ni tanlang.
+2. **Service → Settings → Networking → Generate Domain** tugmasini bosib HTTPS domen oling (masalan: `https://maxcomfortv1-production.up.railway.app`).
+3. **Service → Volumes → Add Volume** qilib Mount Path sifatida `/app/data` ni kiriting (SQLite bazasi ham, qurilmadan yuklangan rasmlar ham `/app/data` ichida saqlanadi va qayta deployda yo‘qolmaydi).
+4. **Service → Variables** bo‘limida quyidagilarni kiriting:
+   - `BOT_TOKEN` — BotFather tokeni
+   - `ADMIN_IDS` — Bosh Admin Telegram ID raqami (vergul bilan bir nechta kiritish mumkin)
+   - `SECRET_KEY` — ixtiyoriy uzun maxfiy kalit
+   - `RUN_BOT=1` — FastAPI server + Telegram Bot bitta servisda birga ishlashi uchun
+   - `ADMIN_USERNAME=admin` va `ADMIN_PASSWORD=1234` (xohishga ko‘ra o‘zgartiring)
+   - *(Ixtiyoriy)* `WEBAPP_URL` — kiritmasangiz ham `RAILWAY_PUBLIC_DOMAIN` avtomatik olinadi!
+
+---
+
 ## Testlarni ishga tushirish
 
 ```bash
