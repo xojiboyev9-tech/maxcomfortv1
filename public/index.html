@@ -1340,10 +1340,12 @@
         <button type="button" class="close-btn" data-close="ordersOverlay" aria-label="Yopish">✕</button>
       </div>
       <div style="padding:20px 22px;">
-        <div style="display:flex;gap:8px;margin-bottom:16px;">
-          <input type="text" class="input" id="ordersPhoneSearch" placeholder="Telefon raqam orqali izlash (+998...)" />
+        <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <input type="text" class="input" id="ordersCodeSearch" placeholder="Buyurtma raqami (MC-2026-...)" style="flex:1 1 150px;" />
+          <input type="tel" class="input" id="ordersPhoneSearch" placeholder="Telefon (+998...)" style="flex:1 1 150px;" />
           <button type="button" class="btn btn-primary btn-sm" style="height:42px;" id="ordersSearchBtn">Izlash</button>
         </div>
+        <p style="font-size:12px;color:var(--ink-muted);margin:0 0 16px;">Xavfsizlik uchun buyurtma raqami va unda ko‘rsatilgan telefon raqamini birga kiriting.</p>
         <div id="myOrdersList"></div>
       </div>
     </div>
@@ -2340,18 +2342,23 @@
       }
 
       // ==================== MY ORDERS ====================
-      async function openMyOrders(phoneQuery = "") {
+      async function openMyOrders(phoneQuery = "", codeQuery = "") {
         openOverlay("ordersOverlay");
         const container = $("myOrdersList");
         container.innerHTML = `<p style="text-align:center;color:var(--ink-secondary);padding:24px;">Yuklanmoqda...</p>`;
         try {
           const params = new URLSearchParams();
-          if (state.savedOrderCodes.length) params.set("codes", state.savedOrderCodes.join(","));
-          if (phoneQuery.trim()) params.set("phone", phoneQuery.trim());
+          const codes = [...state.savedOrderCodes];
+          const typedCode = codeQuery.trim().toUpperCase();
+          if (typedCode && !codes.includes(typedCode)) codes.push(typedCode);
+          if (codes.length) params.set("codes", codes.join(","));
+          // Server faqat kod + telefon birga mos kelganda buyurtmani ko‘rsatadi
+          const phone = phoneQuery.trim() || localStorage.getItem("mc_customer_phone") || "";
+          if (phone.trim()) params.set("phone", phone.trim());
           const data = await api("/api/orders/my?" + params.toString());
           const orders = data.orders || [];
           if (!orders.length) {
-            container.innerHTML = `<div class="empty-state" style="padding:36px 12px;"><h3>Buyurtmalar topilmadi</h3><p>Sizda hozircha buyurtma yo‘q yoki telefon raqamingiz orqali izlab ko‘ring.</p></div>`;
+            container.innerHTML = `<div class="empty-state" style="padding:36px 12px;"><h3>Buyurtmalar topilmadi</h3><p>Sizda hozircha buyurtma yo‘q yoki buyurtma raqami va telefon raqamingiz orqali izlab ko‘ring.</p></div>`;
             return;
           }
           container.innerHTML = orders
@@ -3300,7 +3307,15 @@
         openOverlay("cartOverlay");
       });
       $("openOrdersBtn").addEventListener("click", () => openMyOrders());
-      $("ordersSearchBtn").addEventListener("click", () => openMyOrders($("ordersPhoneSearch").value));
+      $("ordersSearchBtn").addEventListener("click", () => {
+        const code = $("ordersCodeSearch").value;
+        const phone = $("ordersPhoneSearch").value;
+        if (!code.trim() || !phone.trim()) {
+          toast("Buyurtma raqami va telefon raqamini kiriting", "error");
+          return;
+        }
+        openMyOrders(phone, code);
+      });
 
       // Admin open / login / logout
       $("openAdminBtn").addEventListener("click", handleOpenAdmin);

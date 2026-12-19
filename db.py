@@ -1192,6 +1192,47 @@ def list_orders(
     return [_parse_order(r) for r in rows]
 
 
+def _phone_key(phone: str) -> str:
+    """Normalizes a phone number to its last 9 digits (national part of +998 XX XXX XX XX)."""
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    return digits[-9:] if len(digits) >= 9 else ""
+
+
+def lookup_customer_orders(
+    *,
+    telegram_user_id: Optional[int] = None,
+    order_codes: Optional[List[str]] = None,
+    phone: str = "",
+) -> List[Dict[str, Any]]:
+    """
+    Customer-facing order lookup that never exposes other people's orders:
+    - a verified Telegram user sees the orders placed from their Telegram account;
+    - otherwise an order is returned only if BOTH its code and its phone number match.
+    Order codes are sequential, so a code alone (or a partial phone) must never be enough.
+    """
+    found: Dict[int, Dict[str, Any]] = {}
+    with get_conn() as conn:
+        if telegram_user_id is not None:
+            for row in conn.execute(
+                "SELECT * FROM orders WHERE telegram_user_id = ? ORDER BY id DESC",
+                (int(telegram_user_id),),
+            ).fetchall():
+                found[row["id"]] = _parse_order(row)
+
+        key = _phone_key(phone)
+        codes = [c.strip().upper() for c in (order_codes or []) if c and c.strip()][:50]
+        if key and codes:
+            placeholders = ",".join("?" for _ in codes)
+            for row in conn.execute(
+                f"SELECT * FROM orders WHERE UPPER(order_code) IN ({placeholders})",
+                codes,
+            ).fetchall():
+                if _phone_key(row["customer_phone"]) == key:
+                    found[row["id"]] = _parse_order(row)
+
+    return sorted(found.values(), key=lambda o: o["id"], reverse=True)
+
+
 def get_order(order_id: int) -> Optional[Dict[str, Any]]:
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()

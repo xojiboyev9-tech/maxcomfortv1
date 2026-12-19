@@ -7,9 +7,11 @@ and automated Telegram Bot order notifications.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
+import html
 import json
 import logging
 import os
@@ -23,7 +25,7 @@ from urllib.parse import parse_qsl
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile, status
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -49,6 +51,50 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024  # 8 MB
+
+INSECURE_DEFAULT_PASSWORDS = {"", "1234", "admin", "password"}
+INSECURE_DEFAULT_SECRETS = {
+    "",
+    "maxcomfort-dev-secret-change-me",
+    "maxcomfort-change-this-secret-key-in-production",
+}
+
+LOGIN_MAX_FAILURES = 5
+LOGIN_LOCK_SECONDS = 300
+_login_failures: Dict[str, List[float]] = {}
+
+
+def _detect_image_ext(content: bytes) -> Optional[str]:
+    """Returns the real image type from the file's magic bytes (not its name or Content-Type)."""
+    head = content[:32]
+    if head.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if head.startswith((b"GIF87a", b"GIF89a")):
+        return ".gif"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return ".webp"
+    if head[4:8] == b"ftyp" and head[8:12] in (b"avif", b"avis"):
+        return ".avif"
+    return None
+
+
+def _client_key(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _login_locked(key: str) -> bool:
+    now = time.time()
+    recent = [t for t in _login_failures.get(key, []) if now - t < LOGIN_LOCK_SECONDS]
+    if recent:
+        _login_failures[key] = recent
+    else:
+        _login_failures.pop(key, None)
+    return len(recent) >= LOGIN_MAX_FAILURES
 
 
 # ==================== CONFIG HELPERS ====================
@@ -335,6 +381,11 @@ def require_super_admin(
 
 # ==================== TELEGRAM NOTIFICATIONS ====================
 
+def _h(value: Any) -> str:
+    """Escapes user-supplied text for Telegram parse_mode=HTML (a stray '<' would make Telegram reject the message)."""
+    return html.escape(str(value if value is not None else ""), quote=False)
+
+
 def _format_uzs(amount: int) -> str:
     return f"{int(amount):,}".replace(",", " ") + " so‘m"
 
@@ -366,12 +417,12 @@ async def send_telegram_message(chat_id: int, text: str) -> bool:
 
 async def notify_order_created(order: Dict[str, Any]) -> None:
     lines = [
-        f"• {it['title']} ({it['size']}) × {it['qty']} — {_format_uzs(it['price'] * it['qty'])}"
+        f"• {_h(it['title'])} ({_h(it['size'])}) × {it['qty']} — {_format_uzs(it['price'] * it['qty'])}"
         for it in order["items"]
     ]
     items_txt = "\n".join(lines)
     promo_line = (
-        f"\n🎟 Promokod ({order['promo_code']}): -{_format_uzs(order['discount_amount'])}"
+        f"\n🎟 Promokod ({_h(order['promo_code'])}): -{_format_uzs(order['discount_amount'])}"
         if order["discount_amount"] > 0
         else ""
     )
@@ -394,15 +445,17 @@ async def notify_order_created(order: Dict[str, Any]) -> None:
     # 2. Notify Super Admins
     admin_msg = (
         f"🛒 <b>Yangi buyurtma — {order['order_code']}</b>\n\n"
-        f"👤 Mijoz: {order['customer_name']}\n"
-        f"📞 Telefon: {order['customer_phone']}\n"
-        f"📍 Manzil: {order['delivery_address']}\n"
-        f"💳 To‘lov: {order['payment_method']}\n\n"
+        f"👤 Mijoz: {_h(order['customer_name'])}\n"
+        f"📞 Telefon: {_h(order['customer_phone'])}\n"
+        f"📍 Manzil: {_h(order['delivery_address'])}\n"
+        + (f"📝 Izoh: {_h(order.get('delivery_note'))}\n" if order.get("delivery_note") else "")
+        + f"💳 To‘lov: {_h(order['payment_method'])}\n\n"
         f"{items_txt}{promo_line}\n"
         f"💰 Jami: <b>{_format_uzs(order['total_amount'])}</b>"
     )
-    for admin_id in get_admin_ids():
-        await send_telegram_message(admin_id, admin_msg)
+    admin_ids = sorted(get_admin_ids())
+    if admin_ids:
+        await asyncio.gather(*(send_telegram_message(aid, admin_msg) for aid in admin_ids))
 
 
 async def notify_order_status_changed(order: Dict[str, Any], old_status: str) -> bool:
@@ -494,6 +547,12 @@ class ResetStorePayload(BaseModel):
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     db.init_db()
+    if get_admin_credentials()[1] in INSECURE_DEFAULT_PASSWORDS:
+        logger.warning("XAVFSIZLIK: ADMIN_PASSWORD standart/oddiy qiymatda — .env orqali kuchli parol o‘rnating!")
+    if os.getenv("SECRET_KEY", "").strip() in INSECURE_DEFAULT_SECRETS:
+        logger.warning("XAVFSIZLIK: SECRET_KEY standart qiymatda — admin tokenlarini soxtalashtirish mumkin. Tasodifiy kalit o‘rnating!")
+    if not get_bot_token():
+        logger.warning("BOT_TOKEN sozlanmagan — Telegram auto-login va bildirishnomalar ishlamaydi")
     logger.info("MAXCOMFORT SPORTSWEAR database initialized at %s", db.get_db_path())
     yield
 
@@ -576,6 +635,7 @@ def api_validate_promo(payload: PromoValidateRequest):
 @app.post("/api/orders", status_code=status.HTTP_201_CREATED)
 async def api_create_order(
     payload: CreateOrderRequest,
+    background_tasks: BackgroundTasks,
     actor: Actor = Depends(get_optional_actor),
 ):
     try:
@@ -593,7 +653,8 @@ async def api_create_order(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    await notify_order_created(order)
+    # Telegram xabarlari javobni sekinlashtirmasligi uchun fon rejimida yuboriladi
+    background_tasks.add_task(notify_order_created, order)
     return {"order": order}
 
 
@@ -604,9 +665,9 @@ def api_my_orders(
     actor: Actor = Depends(get_optional_actor),
 ):
     code_list = [c.strip() for c in codes.split(",") if c.strip()] if codes else []
-    if actor.telegram_id is None and not code_list and not phone.strip():
-        return {"orders": []}
-    orders = db.list_orders(
+    # Buyurtma kodlari ketma-ket (MC-2026-1001, 1002, ...), shuning uchun mehmonga
+    # faqat kod VA telefon raqami birga mos kelgan buyurtmalar ko‘rsatiladi.
+    orders = db.lookup_customer_orders(
         telegram_user_id=actor.telegram_id,
         order_codes=code_list,
         phone=phone,
@@ -617,16 +678,24 @@ def api_my_orders(
 # -------------------- Auth Endpoints --------------------
 
 @app.post("/api/auth/login")
-def api_admin_login(payload: LoginRequest):
+def api_admin_login(payload: LoginRequest, request: Request):
+    key = _client_key(request)
+    if _login_locked(key):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Juda ko‘p noto‘g‘ri urinish. 5 daqiqadan so‘ng qayta urinib ko‘ring.",
+        )
     expected_user, expected_pass = get_admin_credentials()
     if not (
-        hmac.compare_digest(payload.username.strip(), expected_user)
-        and hmac.compare_digest(payload.password.strip(), expected_pass)
+        hmac.compare_digest(payload.username.strip().encode("utf-8"), expected_user.encode("utf-8"))
+        and hmac.compare_digest(payload.password.strip().encode("utf-8"), expected_pass.encode("utf-8"))
     ):
+        _login_failures.setdefault(key, []).append(time.time())
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Login yoki parol noto‘g‘ri",
         )
+    _login_failures.pop(key, None)
     token = create_admin_token(expected_user)
     actor = Actor(role="super_admin", name="Bosh Admin", auth_method="password")
     return {
@@ -727,11 +796,24 @@ async def api_admin_upload_image(
     if file.content_type and not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Yuklangan fayl rasm formatida emas")
 
-    content = await file.read()
+    chunks: List[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=400, detail="Rasm hajmi 8 MB dan oshmasligi kerak")
+        chunks.append(chunk)
+    content = b"".join(chunks)
     if not content:
         raise HTTPException(status_code=400, detail="Bo‘sh fayl yuklandi")
-    if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=400, detail="Rasm hajmi 8 MB dan oshmasligi kerak")
+
+    real_ext = _detect_image_ext(content)
+    if not real_ext:
+        raise HTTPException(status_code=400, detail="Fayl haqiqiy rasm emas yoki formati qo‘llab-quvvatlanmaydi")
+    ext = real_ext  # kengaytma fayl nomidan emas, haqiqiy tarkibdan olinadi
 
     safe_name = f"{uuid.uuid4().hex}{ext}"
     dest = UPLOAD_DIR / safe_name
