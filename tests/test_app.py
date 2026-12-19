@@ -393,3 +393,92 @@ def test_telegram_bot_helpers(client: TestClient):
 
     txt = telegram_bot.render_contact_text()
     assert "MAXCOMFORT" in txt
+
+
+def _place_guest_order(client: TestClient, name: str, phone: str) -> dict:
+    res = client.post(
+        "/api/orders",
+        json={
+            "customer_name": name,
+            "customer_phone": phone,
+            "delivery_address": "Toshkent, Yunusobod <b>4</b>",
+            "payment_method": "Naqd",
+            "items": [{"product_id": 1, "size": "42", "qty": 1}],
+        },
+    )
+    assert res.status_code == 201, res.text
+    return res.json()["order"]
+
+
+def test_my_orders_does_not_leak_other_customers(client: TestClient):
+    victim = _place_guest_order(client, "Victim <script>", "+998 91 111 22 33")
+    mine = _place_guest_order(client, "Me", "+998 93 444 55 66")
+
+    # Order codes are sequential: a guessed code alone must reveal nothing
+    res = client.get("/api/orders/my", params={"codes": victim["order_code"]})
+    assert res.json()["orders"] == []
+
+    # A phone (or a part of one) alone must reveal nothing
+    res = client.get("/api/orders/my", params={"phone": "+998 91 111 22 33"})
+    assert res.json()["orders"] == []
+
+    # A guessed code with the wrong phone must reveal nothing
+    res = client.get(
+        "/api/orders/my",
+        params={"codes": f"{victim['order_code']},{mine['order_code']}", "phone": "+998934445566"},
+    )
+    codes = [o["order_code"] for o in res.json()["orders"]]
+    assert codes == [mine["order_code"]]
+
+    # Code + matching phone (any formatting, any letter case) works
+    res = client.get(
+        "/api/orders/my",
+        params={"codes": victim["order_code"].lower(), "phone": "91-111-22-33"},
+    )
+    assert [o["order_code"] for o in res.json()["orders"]] == [victim["order_code"]]
+
+
+def test_order_notifications_escape_html(client: TestClient):
+    _place_guest_order(client, "Ali <Valiyev> & Co", "+998 90 000 00 01")
+    admin_msgs = [
+        m["text"] for m in client.sent_messages if m["chat_id"] == SUPER_ADMIN_TG_ID  # type: ignore[attr-defined]
+    ]
+    assert admin_msgs, "admin was not notified"
+    assert "Ali &lt;Valiyev&gt; &amp; Co" in admin_msgs[-1]
+    assert "<b>4</b>" not in admin_msgs[-1]
+
+
+def test_upload_rejects_non_images(client: TestClient):
+    admin_init = make_telegram_init_data(SUPER_ADMIN_TG_ID, "Boss", "boss_admin")
+    headers = {"X-Telegram-Init-Data": admin_init}
+
+    fake = client.post(
+        "/api/admin/upload",
+        headers=headers,
+        files={"file": ("evil.png", b"<html><script>alert(1)</script></html>", "image/png")},
+    )
+    assert fake.status_code == 400
+
+    # Real type wins over the file name's extension
+    gif = client.post(
+        "/api/admin/upload",
+        headers=headers,
+        files={"file": ("photo.png", b"GIF89a-fake-gif-body", "image/png")},
+    )
+    assert gif.status_code == 200
+    assert gif.json()["url"].endswith(".gif")
+
+
+def test_admin_login_rate_limited(client: TestClient):
+    server._login_failures.clear()
+    try:
+        for _ in range(server.LOGIN_MAX_FAILURES):
+            bad = client.post("/api/auth/login", json={"username": "admin", "password": "wrong"})
+            assert bad.status_code == 401
+        locked = client.post("/api/auth/login", json={"username": "admin", "password": "1234"})
+        assert locked.status_code == 429
+    finally:
+        server._login_failures.clear()
+
+    ok = client.post("/api/auth/login", json={"username": "admin", "password": "1234"})
+    assert ok.status_code == 200
