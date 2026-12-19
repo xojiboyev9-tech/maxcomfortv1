@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Video ko'rayotganda ovoz va ekrandagi xabarlarni jonli tarjima qiladi. Tarjima ekranda suzuvchi oynada chiqadi."
+            android:textSize="15sp" />
+
+        <TextView style="@style/Label" android:text="Gemini API kaliti" />
+        <EditText
+            android:id="@+id/apiKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="AIza..."
+            android:inputType="textPassword"
+            android:singleLine="true" />
+        <TextView
+            android:id="@+id/keyHelp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kalitni bepul olish: aistudio.google.com/apikey  (bosing)"
+            android:textColor="#1565C0"
+            android:textSize="13sp" />
+
+        <TextView style="@style/Label" android:text="Qaysi tilga tarjima qilinsin" />
+        <Spinner
+            android:id="@+id/language"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView style="@style/Label" android:text="Ovoz manbai" />
+        <RadioGroup
+            android:id="@+id/source"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <RadioButton
+                android:id="@+id/srcInternal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Video ovozi (telefon ichidan)" />
+            <RadioButton
+                android:id="@+id/srcMic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mikrofon (ichki ovoz bloklangan ilovalar uchun)" />
+        </RadioGroup>
+
+        <TextView style="@style/Label" android:text="Natija" />
+        <CheckBox
+            android:id="@+id/showSubs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="Subtitr (ekranda matn)" />
+        <CheckBox
+            android:id="@+id/speak"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ovozli tarjima (o'qib berish)" />
+
+        <TextView
+            android:id="@+id/chunkLabel"
+            style="@style/Label"
+            android:text="Bo'lak uzunligi: 4 s" />
+        <SeekBar
+            android:id="@+id/chunk"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="8" />
+
+        <TextView
+            android:id="@+id/sizeLabel"
+            style="@style/Label"
+            android:text="Shrift o'lchami: 18" />
+        <SeekBar
+            android:id="@+id/textSize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="20" />
+
+        <TextView style="@style/Label" android:text="Model (o'zgartirish shart emas)" />
+        <EditText
+            android:id="@+id/model"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true" />
+
+        <Button
+            android:id="@+id/start"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="▶  Boshlash" />
+        <Button
+            android:id="@+id/stop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="■  To'xtatish" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Suzuvchi oynadagi tugmalar:\n⏸ — to'xtatib turish / davom ettirish\n📝 — ekrandagi matn va xabarlarni tarjima qilish\n✕ — yopish\nOynani barmoq bilan surib joyini o'zgartirish mumkin."
+            android:textColor="#555555"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>
