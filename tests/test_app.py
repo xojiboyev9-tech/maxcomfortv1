@@ -482,3 +482,178 @@ def test_admin_login_rate_limited(client: TestClient):
 
     ok = client.post("/api/auth/login", json={"username": "admin", "password": "1234"})
     assert ok.status_code == 200
+
+
+def _tg_order(client: TestClient, init: str, product_id: int = 1, size: str = "42", qty: int = 1, promo: str = "") -> dict:
+    res = client.post(
+        "/api/orders",
+        headers={"X-Telegram-Init-Data": init},
+        json={
+            "customer_name": "Sardor",
+            "customer_phone": "+998 97 777 88 99",
+            "delivery_address": "Toshkent, Mirzo Ulug‘bek",
+            "payment_method": "Payme",
+            "promo_code": promo,
+            "items": [{"product_id": product_id, "size": size, "qty": qty}],
+        },
+    )
+    assert res.status_code == 201, res.text
+    return res.json()["order"]
+
+
+def test_order_timeline_and_customer_cancel(client: TestClient):
+    cust_init = make_telegram_init_data(CUSTOMER_TG_ID, "Sardor", "sardor")
+    stock_before = client.get("/api/products/1").json()["product"]["sizes"]["42"]
+    order = _tg_order(client, cust_init)
+    assert order["timeline"][0]["status"] == "Yangi"
+    assert order["can_cancel"] is True
+
+    # A stranger (other Telegram user, wrong phone) cannot cancel and learns nothing
+    other_init = make_telegram_init_data(444444, "Other", "other")
+    res = client.post(
+        f"/api/orders/{order['order_code']}/cancel",
+        headers={"X-Telegram-Init-Data": other_init},
+        json={"phone": "+998 90 000 00 00"},
+    )
+    assert res.status_code == 404
+
+    # Owner cancels -> stock restored, timeline updated, admins notified
+    res = client.post(
+        f"/api/orders/{order['order_code']}/cancel",
+        headers={"X-Telegram-Init-Data": cust_init},
+        json={"reason": "Fikrimni o‘zgartirdim"},
+    )
+    assert res.status_code == 200, res.text
+    cancelled = res.json()["order"]
+    assert cancelled["status"] == "Bekor qilindi"
+    assert [e["status"] for e in cancelled["timeline"]] == ["Yangi", "Bekor qilindi"]
+    assert "Fikrimni" in cancelled["timeline"][-1]["note"]
+    assert cancelled["can_cancel"] is False
+    assert client.get("/api/products/1").json()["product"]["sizes"]["42"] == stock_before
+    assert any(
+        m["chat_id"] == SUPER_ADMIN_TG_ID and "bekor qildi" in m["text"]
+        for m in client.sent_messages  # type: ignore[attr-defined]
+    )
+
+    # Guest can cancel with code + phone, but only while status is "Yangi"
+    guest = _place_guest_order(client, "Guest", "+998 90 222 33 44")
+    admin_init = make_telegram_init_data(SUPER_ADMIN_TG_ID, "Boss", "boss_admin")
+    client.patch(
+        f"/api/admin/orders/{guest['id']}/status",
+        headers={"X-Telegram-Init-Data": admin_init},
+        json={"status": "Tasdiqlandi"},
+    )
+    res = client.post(f"/api/orders/{guest['order_code']}/cancel", json={"phone": "902223344"})
+    assert res.status_code == 400
+
+    mine = client.get(
+        "/api/orders/my", params={"codes": guest["order_code"], "phone": "+998902223344"}
+    ).json()["orders"][0]
+    assert [e["status"] for e in mine["timeline"]] == ["Yangi", "Tasdiqlandi"]
+
+
+def test_reviews_only_by_verified_buyers(client: TestClient):
+    cust_init = make_telegram_init_data(CUSTOMER_TG_ID, "Sardor", "sardor")
+    admin_init = make_telegram_init_data(SUPER_ADMIN_TG_ID, "Boss", "boss_admin")
+
+    # Not bought yet -> 403; guest -> 401
+    res = client.post("/api/products/1/reviews", headers={"X-Telegram-Init-Data": cust_init}, json={"rating": 5})
+    assert res.status_code == 403
+    assert client.post("/api/products/1/reviews", json={"rating": 5}).status_code == 401
+
+    order = _tg_order(client, cust_init)
+    info = client.get("/api/products/1/reviews", headers={"X-Telegram-Init-Data": cust_init}).json()
+    assert info["can_review"] is False  # not delivered yet
+
+    client.patch(
+        f"/api/admin/orders/{order['id']}/status",
+        headers={"X-Telegram-Init-Data": admin_init},
+        json={"status": "Yakunlandi"},
+    )
+    res = client.post(
+        "/api/products/1/reviews",
+        headers={"X-Telegram-Init-Data": cust_init},
+        json={"rating": 4, "comment": "Juda qulay"},
+    )
+    assert res.status_code == 201, res.text
+    # Second post edits the same review instead of adding a new one
+    client.post(
+        "/api/products/1/reviews",
+        headers={"X-Telegram-Init-Data": cust_init},
+        json={"rating": 5, "comment": "Zo‘r!"},
+    )
+    info = client.get("/api/products/1/reviews", headers={"X-Telegram-Init-Data": cust_init}).json()
+    assert info["summary"] == {"average": 5.0, "count": 1, "distribution": {"1": 0, "2": 0, "3": 0, "4": 0, "5": 1}}
+    assert info["can_review"] is True and info["my_review"]["comment"] == "Zo‘r!"
+    assert "telegram_user_id" not in info["reviews"][0]
+
+    product = client.get("/api/products/1").json()["product"]
+    assert product["rating_avg"] == 5.0 and product["review_count"] == 1
+
+    # Staff cannot moderate, Super Admin can
+    staff_init = make_telegram_init_data(STAFF_TG_ID, "Staff", "staff")
+    client.post("/api/admin/staff", headers={"X-Telegram-Init-Data": admin_init},
+                json={"telegram_id": STAFF_TG_ID, "name": "Staff"})
+    rid = info["reviews"][0]["id"]
+    assert client.delete(f"/api/admin/reviews/{rid}", headers={"X-Telegram-Init-Data": staff_init}).status_code == 403
+    assert client.delete(f"/api/admin/reviews/{rid}", headers={"X-Telegram-Init-Data": admin_init}).status_code == 200
+    assert client.get("/api/products/1/reviews").json()["summary"]["count"] == 0
+
+
+def test_promo_code_manager(client: TestClient):
+    admin = {"X-Telegram-Init-Data": make_telegram_init_data(SUPER_ADMIN_TG_ID, "Boss", "boss_admin")}
+    promos = client.get("/api/admin/promos", headers=admin).json()["promos"]
+    assert any(p["code"] == "MAX10" for p in promos)  # migrated from settings
+
+    res = client.post("/api/admin/promos", headers=admin, json={
+        "code": "minus50k", "kind": "fixed", "value": 50000, "min_subtotal": 500000, "max_uses": 1,
+    })
+    assert res.status_code == 201, res.text
+    promo = res.json()["promo"]
+    assert promo["code"] == "MINUS50K"
+    assert client.post("/api/admin/promos", headers=admin, json={"code": "MINUS50K", "value": 5}).status_code == 400
+    assert client.post("/api/admin/promos", headers=admin, json={"code": "BIG", "value": 95}).status_code == 400
+
+    low = client.post("/api/promo/validate", json={"code": "MINUS50K", "subtotal": 100000}).json()
+    assert low["valid"] is False
+    ok = client.post("/api/promo/validate", json={"code": "minus50k", "subtotal": 1000000}).json()
+    assert ok["valid"] is True and ok["kind"] == "fixed" and ok["discount_amount"] == 50000
+
+    cust_init = make_telegram_init_data(CUSTOMER_TG_ID, "Sardor", "sardor")
+    order = _tg_order(client, cust_init, promo="MINUS50K")
+    assert order["discount_amount"] == 50000
+    # Usage limit reached
+    assert client.post("/api/promo/validate", json={"code": "MINUS50K", "subtotal": 1000000}).json()["valid"] is False
+    # Cancelling gives the use back
+    client.post(f"/api/orders/{order['order_code']}/cancel", headers={"X-Telegram-Init-Data": cust_init}, json={})
+    assert client.post("/api/promo/validate", json={"code": "MINUS50K", "subtotal": 1000000}).json()["valid"] is True
+
+    # Expired code
+    client.put(f"/api/admin/promos/{promo['id']}", headers=admin, json={
+        "code": "MINUS50K", "kind": "fixed", "value": 50000, "expires_at": "2020-01-01",
+    })
+    assert client.post("/api/promo/validate", json={"code": "MINUS50K", "subtotal": 1000000}).json()["valid"] is False
+
+    # Settings banner code stays in sync
+    client.put("/api/admin/settings", headers=admin, json={"settings": {"promo_code": "SUMMER15", "promo_discount_percent": "15"}})
+    summer = client.post("/api/promo/validate", json={"code": "SUMMER15", "subtotal": 100000}).json()
+    assert summer["valid"] is True and summer["discount_amount"] == 15000
+
+    assert client.delete(f"/api/admin/promos/{promo['id']}", headers=admin).status_code == 200
+    assert client.get("/api/admin/promos").status_code == 401
+
+
+def test_low_stock_alert_and_related(client: TestClient):
+    cust_init = make_telegram_init_data(CUSTOMER_TG_ID, "Sardor", "sardor")
+    p1 = client.get("/api/products/1").json()["product"]
+    left = p1["sizes"]["42"]  # 6
+    _tg_order(client, cust_init, qty=left - 1)  # leaves 1 <= threshold 2
+    alerts = [
+        m for m in client.sent_messages  # type: ignore[attr-defined]
+        if m["chat_id"] == SUPER_ADMIN_TG_ID and "kam qoldi" in m["text"]
+    ]
+    assert len(alerts) == 1 and "42" in alerts[0]["text"]
+
+    related = client.get("/api/products/1/related").json()["products"]
+    assert related and all(p["id"] != 1 and p["category"] == p1["category"] for p in related)
+    assert all(p["total_stock"] > 0 for p in related)

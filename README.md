@@ -11,8 +11,13 @@ Nike.com uslubidagi minimalist sport kiyimlari va yugurish krossovkalari do‘ko
 - **Jonli qidiruv, filtr va saralash**: kategoriya bo‘yicha filtrlash (`Krossovkalar`, `Sport kiyimlari`, `Aksessuarlar`, `Yangi`, `Chegirmalar`), mavjudlik filtri va saralash (`Ommabop`, `Yangi`, `Narx ↑`, `Narx ↓`).
 - **Mahsulot tafsilotlari va o‘lcham/qoldiq nazorati**: har bir o‘lcham bo‘yicha real-vaqt qoldiq soni, tugagan o‘lchamlarni bloklash, buyurtma berilganda atomar qoldiq kamaytirish (bekor qilinganda avtomatik tiklash).
 - **Sevimlilar (Wishlist)** va **Savat (Cart)**.
-- **`MAX10` promokodi**: 10% chegirma (frontend va backendda birdek tekshiriladi).
+- **Promokodlar**: foizli (`MAX10` — 10%) yoki qat’iy summali chegirmalar; minimal xarid summasi, foydalanish limiti va amal qilish muddati bilan (backendda tekshiriladi).
 - **Buyurtma rasmiylashtirish**: `Click`, `Payme`, `Naqd` to‘lov usullari va **Buyurtmalarim** bo‘limi.
+- **Buyurtma tarixi (timeline)**: har bir holat o‘zgarishi vaqti va izohi bilan; progress chizig‘i.
+- **Buyurtmani o‘zi bekor qilish**: mijoz buyurtmani «Yangi» holatida bekor qila oladi (Telegram akkaunti yoki telefon raqami orqali egalik tekshiriladi); qoldiq omborga qaytadi, adminlarga xabar boradi.
+- **Xavfsiz buyurtma qidiruvi**: mehmon buyurtmani faqat *buyurtma raqami + telefon raqami* birga mos kelganda ko‘radi.
+- **Sharhlar va reyting**: faqat mahsulotni sotib olgan va buyurtmasi yetkazilgan Telegram mijozlari 1–5 yulduz bilan baholay oladi; katalogda o‘rtacha reyting ko‘rsatiladi.
+- **«Sizga yoqishi mumkin»**: mahsulot oynasida shu kategoriyadagi ommabop, omborda bor mahsulotlar.
 
 ### Ichki Admin Panel va Rolga Asoslangan Boshqaruv (RBAC)
 Kirish usullari:
@@ -23,6 +28,9 @@ Kirish usullari:
 - **Statistika va Moliyaviy Audit**: KPI kartalar, kategoriyalar bo‘yicha tushum grafigi, to‘lov usullari tahlili, kam qolgan o‘lchamlar va kim qachon qaysi mahsulotni qo‘shgani/tahrirlaganini ko‘rsatuvchi **Audit jurnali**.
 - **Mahsulotlar (CRUD)**: qo‘shish, tahrirlash, o‘chirish, **URL yoki qurilmadan rasm yuklash** (`/api/admin/upload`), o‘lcham va qoldiq muharriri.
 - **Buyurtmalar nazorati**: `Yangi`, `Tasdiqlandi`, `Yetkazilmoqda`, `Yakunlandi`, `Bekor qilindi` holatlari + holat o‘zgarganda **Telegram bot orqali mijozga avtomatik xabar yuborish**.
+- **Promokodlar bo‘limi**: promokod qo‘shish/tahrirlash/o‘chirish (foiz yoki summa, minimal xarid, limit, muddat); har bir kod necha marta ishlatilgani ko‘rinadi (bekor qilingan buyurtma ishlatishni qaytaradi).
+- **Sharhlar moderatsiyasi**: nomaqbul sharhni mahsulot oynasidan o‘chirish (Audit jurnaliga yoziladi).
+- **«Kam qoldi» ogohlantirishi**: buyurtmadan so‘ng biror o‘lcham qoldig‘i belgilangan chegaraga (standart: 2 dona) tushsa, Bosh Adminlarga Telegram xabari yuboriladi.
 - **Xodimlar bo‘limi**: Mini App ichidan xodimning Telegram ID raqami va ismini kiritib `staff` sifatida biriktirish yoki o‘chirish (SQLite `staff` jadvali).
 - **Sayt/Banner sozlamalari va Reset**: banner matnlari/rasmi, e’lon satri, promokod, yetkazish narxi, aloqa ma’lumotlari va standart holatga qaytarish.
 

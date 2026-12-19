@@ -42,7 +42,10 @@ DEFAULT_SETTINGS: Dict[str, str] = {
     "contact_telegram": "@maxcomfort_uz",
     "contact_instagram": "@maxcomfort.sportswear",
     "store_address": "Toshkent sh., Amir Temur shoh ko‘chasi, 108",
+    "low_stock_threshold": "2",
 }
+
+PROMO_KINDS = ["percent", "fixed"]
 
 SEED_PRODUCTS: List[Dict[str, Any]] = [
     {
@@ -508,6 +511,43 @@ def init_db() -> None:
                 updated_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS promo_codes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT UNIQUE NOT NULL,
+                kind TEXT NOT NULL DEFAULT 'percent',
+                value INTEGER NOT NULL,
+                min_subtotal INTEGER NOT NULL DEFAULT 0,
+                max_uses INTEGER NOT NULL DEFAULT 0,
+                used_count INTEGER NOT NULL DEFAULT 0,
+                expires_at TEXT DEFAULT '',
+                is_active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS order_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                order_id INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                note TEXT DEFAULT '',
+                actor_role TEXT DEFAULT '',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS reviews (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_id INTEGER NOT NULL,
+                telegram_user_id INTEGER NOT NULL,
+                author_name TEXT NOT NULL,
+                rating INTEGER NOT NULL,
+                comment TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(product_id, telegram_user_id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_order_events_order ON order_events(order_id);
+            CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id);
             CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
             CREATE INDEX IF NOT EXISTS idx_orders_tg_user ON orders(telegram_user_id);
             CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
@@ -527,6 +567,11 @@ def init_db() -> None:
         prod_count = conn.execute("SELECT COUNT(*) AS cnt FROM products").fetchone()["cnt"]
         if prod_count == 0:
             _seed_products_and_orders(conn)
+
+        # Mavjud bazalar uchun: sozlamalardagi asosiy promokodni promo_codes jadvaliga ko‘chirish
+        promo_count = conn.execute("SELECT COUNT(*) AS cnt FROM promo_codes").fetchone()["cnt"]
+        if promo_count == 0:
+            _sync_featured_promo(conn)
 
 
 def _seed_products_and_orders(conn: sqlite3.Connection, seed_orders: bool = True) -> None:
@@ -647,6 +692,8 @@ def update_settings(
                 """,
                 (k, v, now),
             )
+        if "promo_code" in changed or "promo_discount_percent" in changed:
+            _sync_featured_promo(conn)
         if changed:
             record_audit(
                 conn,
@@ -674,8 +721,11 @@ def reset_store(
     with get_conn() as conn:
         conn.execute("DELETE FROM products")
         conn.execute("DELETE FROM settings")
+        conn.execute("DELETE FROM promo_codes")
+        conn.execute("DELETE FROM reviews")
         if clear_orders:
             conn.execute("DELETE FROM orders")
+            conn.execute("DELETE FROM order_events")
         if clear_staff:
             conn.execute("DELETE FROM staff")
 
@@ -686,6 +736,7 @@ def reset_store(
             )
 
         _seed_products_and_orders(conn, seed_orders=not clear_orders)
+        _sync_featured_promo(conn)
         record_audit(
             conn,
             actor_name=actor_name,
@@ -755,8 +806,8 @@ def list_products(
             f"SELECT * FROM products {where_sql} ORDER BY {order_sql}",
             params,
         ).fetchall()
-
-    items = [_parse_product(r) for r in rows]
+        items = [_parse_product(r) for r in rows]
+        _attach_ratings(conn, items)
     if in_stock_only:
         items = [p for p in items if p["total_stock"] > 0]
     return items
@@ -765,7 +816,46 @@ def list_products(
 def get_product(product_id: int) -> Optional[Dict[str, Any]]:
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
-    return _parse_product(row) if row else None
+        if not row:
+            return None
+        product = _parse_product(row)
+        _attach_ratings(conn, [product])
+    return product
+
+
+def _attach_ratings(conn: sqlite3.Connection, products: List[Dict[str, Any]]) -> None:
+    """Adds rating_avg / review_count to each product (one aggregate query for the whole list)."""
+    for p in products:
+        p["rating_avg"] = 0.0
+        p["review_count"] = 0
+    if not products:
+        return
+    rows = conn.execute(
+        "SELECT product_id, AVG(rating) AS avg_r, COUNT(*) AS cnt FROM reviews GROUP BY product_id"
+    ).fetchall()
+    agg = {r["product_id"]: (round(float(r["avg_r"]), 1), int(r["cnt"])) for r in rows}
+    for p in products:
+        if p["id"] in agg:
+            p["rating_avg"], p["review_count"] = agg[p["id"]]
+
+
+def list_related_products(product_id: int, limit: int = 4) -> List[Dict[str, Any]]:
+    """Same-category, active, in-stock products (best sellers first), excluding the product itself."""
+    with get_conn() as conn:
+        row = conn.execute("SELECT category FROM products WHERE id = ?", (product_id,)).fetchone()
+        if not row:
+            return []
+        rows = conn.execute(
+            """
+            SELECT * FROM products
+            WHERE is_active = 1 AND id != ? AND category = ?
+            ORDER BY sold_count DESC, id DESC
+            """,
+            (product_id, row["category"]),
+        ).fetchall()
+        items = [p for p in (_parse_product(r) for r in rows) if p["total_stock"] > 0][:limit]
+        _attach_ratings(conn, items)
+    return items
 
 
 def _normalize_sizes(sizes: Dict[str, Any]) -> Dict[str, int]:
@@ -980,38 +1070,223 @@ def delete_product(
 
 # ==================== PROMO & ORDERS ====================
 
-def validate_promo_code(code: str, subtotal: int) -> Dict[str, Any]:
-    settings = get_settings()
-    active_code = (settings.get("promo_code") or "MAX10").strip().upper()
-    discount_percent = int(settings.get("promo_discount_percent") or 10)
-    entered = (code or "").strip().upper()
+def _parse_promo(row: sqlite3.Row) -> Dict[str, Any]:
+    return {
+        "id": row["id"],
+        "code": row["code"],
+        "kind": row["kind"],
+        "value": int(row["value"]),
+        "min_subtotal": int(row["min_subtotal"] or 0),
+        "max_uses": int(row["max_uses"] or 0),
+        "used_count": int(row["used_count"] or 0),
+        "expires_at": row["expires_at"] or "",
+        "is_active": bool(row["is_active"]),
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
 
-    if not entered:
-        return {
-            "valid": False,
-            "code": "",
-            "discount_percent": 0,
-            "discount_amount": 0,
-            "message": "Promokodni kiriting",
-        }
 
-    if entered == active_code:
-        discount_amount = int(round(max(0, subtotal) * discount_percent / 100))
-        return {
-            "valid": True,
-            "code": active_code,
-            "discount_percent": discount_percent,
-            "discount_amount": discount_amount,
-            "message": f"{active_code} promokodi qo‘llandi! {discount_percent}% chegirma.",
-        }
+def _sync_featured_promo(conn: sqlite3.Connection) -> None:
+    """Keeps the banner promo code (settings.promo_code / promo_discount_percent) in promo_codes."""
+    settings = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings").fetchall()}
+    code = (settings.get("promo_code") or DEFAULT_SETTINGS["promo_code"]).strip().upper()
+    try:
+        pct = int(settings.get("promo_discount_percent") or DEFAULT_SETTINGS["promo_discount_percent"])
+    except ValueError:
+        pct = 10
+    pct = max(1, min(90, pct))
+    if not code:
+        return
+    now = utc_now()
+    conn.execute(
+        """
+        INSERT INTO promo_codes (code, kind, value, is_active, created_at, updated_at)
+        VALUES (?, 'percent', ?, 1, ?, ?)
+        ON CONFLICT(code) DO UPDATE SET kind='percent', value=excluded.value, updated_at=excluded.updated_at
+        """,
+        (code, pct, now, now),
+    )
 
+
+def _promo_discount(promo: Dict[str, Any], subtotal: int) -> int:
+    subtotal = max(0, int(subtotal))
+    if promo["kind"] == "fixed":
+        return min(subtotal, int(promo["value"]))
+    return int(round(subtotal * int(promo["value"]) / 100))
+
+
+def _invalid_promo(code: str, message: str) -> Dict[str, Any]:
     return {
         "valid": False,
-        "code": entered,
+        "code": code,
+        "kind": "",
+        "value": 0,
+        "min_subtotal": 0,
         "discount_percent": 0,
         "discount_amount": 0,
-        "message": "Noto‘g‘ri promokod. Masalan: MAX10",
+        "message": message,
     }
+
+
+def validate_promo_code(
+    code: str, subtotal: int, conn: Optional[sqlite3.Connection] = None
+) -> Dict[str, Any]:
+    entered = (code or "").strip().upper()
+    if not entered:
+        return _invalid_promo("", "Promokodni kiriting")
+
+    if conn is None:
+        with get_conn() as own_conn:
+            row = own_conn.execute("SELECT * FROM promo_codes WHERE code = ?", (entered,)).fetchone()
+    else:
+        row = conn.execute("SELECT * FROM promo_codes WHERE code = ?", (entered,)).fetchone()
+
+    if not row or not row["is_active"]:
+        return _invalid_promo(entered, "Noto‘g‘ri yoki faol bo‘lmagan promokod")
+    promo = _parse_promo(row)
+
+    if promo["expires_at"] and promo["expires_at"] < utc_now()[:10]:
+        return _invalid_promo(entered, f"{entered} promokodining muddati tugagan")
+    if promo["max_uses"] and promo["used_count"] >= promo["max_uses"]:
+        return _invalid_promo(entered, f"{entered} promokodidan foydalanish limiti tugagan")
+    if promo["min_subtotal"] and subtotal < promo["min_subtotal"]:
+        need = f"{promo['min_subtotal']:,}".replace(",", " ")
+        return _invalid_promo(entered, f"{entered} faqat {need} so‘mdan yuqori xaridlar uchun amal qiladi")
+
+    discount_amount = _promo_discount(promo, subtotal)
+    if promo["kind"] == "fixed":
+        label = f"{promo['value']:,}".replace(",", " ") + " so‘m"
+    else:
+        label = f"{promo['value']}%"
+    return {
+        "valid": True,
+        "code": entered,
+        "kind": promo["kind"],
+        "value": promo["value"],
+        "min_subtotal": promo["min_subtotal"],
+        "discount_percent": promo["value"] if promo["kind"] == "percent" else 0,
+        "discount_amount": discount_amount,
+        "message": f"{entered} promokodi qo‘llandi! {label} chegirma.",
+    }
+
+
+def list_promo_codes() -> List[Dict[str, Any]]:
+    with get_conn() as conn:
+        rows = conn.execute("SELECT * FROM promo_codes ORDER BY is_active DESC, id DESC").fetchall()
+    return [_parse_promo(r) for r in rows]
+
+
+def _clean_promo_payload(data: Dict[str, Any]) -> Dict[str, Any]:
+    code = "".join(ch for ch in str(data.get("code") or "").strip().upper() if ch.isalnum() or ch in "-_")
+    if len(code) < 3 or len(code) > 30:
+        raise ValueError("Promokod 3–30 ta harf/raqamdan iborat bo‘lishi kerak")
+    kind = str(data.get("kind") or "percent")
+    if kind not in PROMO_KINDS:
+        raise ValueError("Promokod turi noto‘g‘ri (percent yoki fixed)")
+    value = int(data.get("value") or 0)
+    if kind == "percent" and not (1 <= value <= 90):
+        raise ValueError("Foizli chegirma 1% dan 90% gacha bo‘lishi kerak")
+    if kind == "fixed" and value <= 0:
+        raise ValueError("Chegirma summasi musbat bo‘lishi kerak")
+    expires_at = str(data.get("expires_at") or "").strip()[:10]
+    if expires_at:
+        try:
+            datetime.strptime(expires_at, "%Y-%m-%d")
+        except ValueError as exc:
+            raise ValueError("Amal qilish muddati YYYY-MM-DD formatida bo‘lishi kerak") from exc
+    return {
+        "code": code,
+        "kind": kind,
+        "value": value,
+        "min_subtotal": max(0, int(data.get("min_subtotal") or 0)),
+        "max_uses": max(0, int(data.get("max_uses") or 0)),
+        "expires_at": expires_at,
+        "is_active": 1 if data.get("is_active", True) else 0,
+    }
+
+
+def save_promo_code(
+    data: Dict[str, Any],
+    *,
+    promo_id: Optional[int] = None,
+    actor_name: str,
+    actor_role: str,
+    actor_telegram_id: Optional[int] = None,
+) -> Optional[Dict[str, Any]]:
+    clean = _clean_promo_payload(data)
+    now = utc_now()
+    with get_conn() as conn:
+        dup = conn.execute(
+            "SELECT id FROM promo_codes WHERE code = ? AND id != ?", (clean["code"], promo_id or 0)
+        ).fetchone()
+        if dup:
+            raise ValueError(f"{clean['code']} promokodi allaqachon mavjud")
+        if promo_id is None:
+            cur = conn.execute(
+                """
+                INSERT INTO promo_codes (code, kind, value, min_subtotal, max_uses, expires_at,
+                                         is_active, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (clean["code"], clean["kind"], clean["value"], clean["min_subtotal"],
+                 clean["max_uses"], clean["expires_at"], clean["is_active"], now, now),
+            )
+            promo_id = int(cur.lastrowid)
+            action = "PROMO_CREATE"
+        else:
+            cur = conn.execute(
+                """
+                UPDATE promo_codes SET code=?, kind=?, value=?, min_subtotal=?, max_uses=?,
+                       expires_at=?, is_active=?, updated_at=? WHERE id=?
+                """,
+                (clean["code"], clean["kind"], clean["value"], clean["min_subtotal"],
+                 clean["max_uses"], clean["expires_at"], clean["is_active"], now, promo_id),
+            )
+            if cur.rowcount == 0:
+                return None
+            action = "PROMO_UPDATE"
+        record_audit(
+            conn,
+            actor_name=actor_name,
+            actor_role=actor_role,
+            actor_telegram_id=actor_telegram_id,
+            action=action,
+            entity_type="promo",
+            entity_id=promo_id,
+            entity_title=f"Promokod {clean['code']}",
+            details={k: clean[k] for k in ("kind", "value", "min_subtotal", "max_uses", "expires_at")},
+        )
+        row = conn.execute("SELECT * FROM promo_codes WHERE id = ?", (promo_id,)).fetchone()
+    return _parse_promo(row)
+
+
+def delete_promo_code(
+    promo_id: int, *, actor_name: str, actor_role: str, actor_telegram_id: Optional[int] = None
+) -> bool:
+    with get_conn() as conn:
+        row = conn.execute("SELECT code FROM promo_codes WHERE id = ?", (promo_id,)).fetchone()
+        if not row:
+            return False
+        conn.execute("DELETE FROM promo_codes WHERE id = ?", (promo_id,))
+        record_audit(
+            conn,
+            actor_name=actor_name,
+            actor_role=actor_role,
+            actor_telegram_id=actor_telegram_id,
+            action="PROMO_DELETE",
+            entity_type="promo",
+            entity_id=promo_id,
+            entity_title=f"Promokod {row['code']}",
+        )
+    return True
+
+
+def _adjust_promo_usage(conn: sqlite3.Connection, code: str, delta: int) -> None:
+    if code:
+        conn.execute(
+            "UPDATE promo_codes SET used_count = MAX(0, used_count + ?) WHERE code = ?",
+            (delta, code.strip().upper()),
+        )
 
 
 def create_order(
@@ -1085,13 +1360,29 @@ def create_order(
 
         # Persist decremented inventory
         now = utc_now()
+        try:
+            low_threshold = int(settings.get("low_stock_threshold") or 2)
+        except ValueError:
+            low_threshold = 2
+        low_stock_alerts: List[Dict[str, Any]] = []
+        for pid, prod in product_cache.items():
+            orig = json.loads(
+                conn.execute("SELECT sizes_json FROM products WHERE id = ?", (pid,)).fetchone()["sizes_json"]
+                or "{}"
+            )
+            for size_key, left in prod["sizes"].items():
+                before = int(orig.get(size_key, 0))
+                if before > low_threshold and int(left) <= low_threshold:
+                    low_stock_alerts.append(
+                        {"product_id": pid, "title": prod["title"], "size": size_key, "left": int(left)}
+                    )
         for pid, prod in product_cache.items():
             conn.execute(
                 "UPDATE products SET sizes_json = ?, sold_count = ?, updated_at = ? WHERE id = ?",
                 (json.dumps(prod["sizes"], ensure_ascii=False), prod["sold_count"], now, pid),
             )
 
-        promo_res = validate_promo_code(promo_code, subtotal) if promo_code.strip() else None
+        promo_res = validate_promo_code(promo_code, subtotal, conn) if promo_code.strip() else None
         applied_promo = promo_res["code"] if (promo_res and promo_res["valid"]) else ""
         discount_amount = promo_res["discount_amount"] if (promo_res and promo_res["valid"]) else 0
 
@@ -1138,8 +1429,12 @@ def create_order(
             ),
         )
         oid = int(cur.lastrowid)
+        _adjust_promo_usage(conn, applied_promo, +1)
+        _add_order_event(conn, oid, "Yangi", "Buyurtma qabul qilindi", "customer")
         row = conn.execute("SELECT * FROM orders WHERE id = ?", (oid,)).fetchone()
-    return _parse_order(row)
+    order = _parse_order(row)
+    order["low_stock_alerts"] = low_stock_alerts
+    return order
 
 
 def list_orders(
@@ -1246,6 +1541,7 @@ def update_order_status(
     actor_name: str,
     actor_role: str,
     actor_telegram_id: Optional[int] = None,
+    note: str = "",
 ) -> Optional[Tuple[Dict[str, Any], str]]:
     if new_status not in ORDER_STATUSES:
         raise ValueError(f"Noto‘g‘ri status: {new_status}")
@@ -1304,6 +1600,12 @@ def update_order_status(
             "UPDATE orders SET status = ?, stock_deducted = ?, updated_at = ? WHERE id = ?",
             (new_status, 1 if stock_deducted else 0, now, order_id),
         )
+        if new_status != old_status:
+            if new_status == "Bekor qilindi":
+                _adjust_promo_usage(conn, order["promo_code"], -1)
+            elif old_status == "Bekor qilindi":
+                _adjust_promo_usage(conn, order["promo_code"], +1)
+            _add_order_event(conn, order_id, new_status, note, actor_role)
 
         record_audit(
             conn,
@@ -1318,6 +1620,179 @@ def update_order_status(
         )
         updated_row = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     return _parse_order(updated_row), old_status
+
+
+# ==================== ORDER TIMELINE & CUSTOMER CANCEL ====================
+
+def _add_order_event(
+    conn: sqlite3.Connection, order_id: int, status: str, note: str = "", actor_role: str = ""
+) -> None:
+    conn.execute(
+        "INSERT INTO order_events (order_id, status, note, actor_role, created_at) VALUES (?, ?, ?, ?, ?)",
+        (order_id, status, note or "", actor_role or "", utc_now()),
+    )
+
+
+def attach_timelines(orders: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Adds `timeline` (status history, oldest first) and `can_cancel` to each order."""
+    if not orders:
+        return orders
+    ids = [o["id"] for o in orders]
+    placeholders = ",".join("?" for _ in ids)
+    with get_conn() as conn:
+        rows = conn.execute(
+            f"SELECT * FROM order_events WHERE order_id IN ({placeholders}) ORDER BY id ASC", ids
+        ).fetchall()
+    by_order: Dict[int, List[Dict[str, Any]]] = {}
+    for r in rows:
+        by_order.setdefault(r["order_id"], []).append(
+            {"status": r["status"], "note": r["note"] or "", "created_at": r["created_at"]}
+        )
+    for o in orders:
+        events = by_order.get(o["id"])
+        if not events:
+            # Old orders created before the timeline existed
+            events = [{"status": "Yangi", "note": "Buyurtma qabul qilindi", "created_at": o["created_at"]}]
+            if o["status"] != "Yangi":
+                events.append({"status": o["status"], "note": "", "created_at": o["updated_at"]})
+        o["timeline"] = events
+        o["can_cancel"] = o["status"] == "Yangi"
+    return orders
+
+
+def cancel_order_by_customer(
+    order_code: str,
+    *,
+    telegram_user_id: Optional[int] = None,
+    phone: str = "",
+    reason: str = "",
+) -> Optional[Dict[str, Any]]:
+    """
+    Customer self-cancel. Allowed only while the order is still 'Yangi' and only for its owner
+    (same Telegram account, or matching phone number). Returns None if not found / not owner.
+    """
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM orders WHERE UPPER(order_code) = ?", ((order_code or "").strip().upper(),)
+        ).fetchone()
+    if not row:
+        return None
+    order = _parse_order(row)
+    is_owner = (
+        telegram_user_id is not None and order["telegram_user_id"] == telegram_user_id
+    ) or (bool(_phone_key(phone)) and _phone_key(phone) == _phone_key(order["customer_phone"]))
+    if not is_owner:
+        return None
+    if order["status"] != "Yangi":
+        raise ValueError("Buyurtmani faqat «Yangi» holatida bekor qilish mumkin. Operator bilan bog‘laning.")
+    note = "Mijoz tomonidan bekor qilindi" + (f": {reason.strip()[:200]}" if reason.strip() else "")
+    res = update_order_status(
+        order["id"],
+        "Bekor qilindi",
+        actor_name=order["customer_name"],
+        actor_role="customer",
+        actor_telegram_id=telegram_user_id,
+        note=note,
+    )
+    return res[0] if res else None
+
+
+# ==================== REVIEWS ====================
+
+def _parse_review(row: sqlite3.Row) -> Dict[str, Any]:
+    return {
+        "id": row["id"],
+        "product_id": row["product_id"],
+        "telegram_user_id": row["telegram_user_id"],
+        "author_name": row["author_name"],
+        "rating": int(row["rating"]),
+        "comment": row["comment"] or "",
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def has_purchased_product(telegram_user_id: int, product_id: int) -> bool:
+    """True if this Telegram user has a delivered ('Yakunlandi') order containing the product."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT items_json FROM orders WHERE telegram_user_id = ? AND status = 'Yakunlandi'",
+            (int(telegram_user_id),),
+        ).fetchall()
+    for r in rows:
+        for item in json.loads(r["items_json"] or "[]"):
+            if int(item.get("product_id", 0)) == int(product_id):
+                return True
+    return False
+
+
+def list_reviews(product_id: int) -> Dict[str, Any]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM reviews WHERE product_id = ? ORDER BY updated_at DESC, id DESC",
+            (product_id,),
+        ).fetchall()
+    reviews = [_parse_review(r) for r in rows]
+    distribution = {str(i): 0 for i in range(1, 6)}
+    for r in reviews:
+        distribution[str(r["rating"])] += 1
+    avg = round(sum(r["rating"] for r in reviews) / len(reviews), 1) if reviews else 0.0
+    return {
+        "reviews": reviews,
+        "summary": {"average": avg, "count": len(reviews), "distribution": distribution},
+    }
+
+
+def upsert_review(
+    *, product_id: int, telegram_user_id: int, author_name: str, rating: int, comment: str
+) -> Dict[str, Any]:
+    if not 1 <= int(rating) <= 5:
+        raise ValueError("Baho 1 dan 5 gacha bo‘lishi kerak")
+    now = utc_now()
+    with get_conn() as conn:
+        if not conn.execute("SELECT 1 FROM products WHERE id = ?", (product_id,)).fetchone():
+            raise LookupError("Mahsulot topilmadi")
+        conn.execute(
+            """
+            INSERT INTO reviews (product_id, telegram_user_id, author_name, rating, comment, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(product_id, telegram_user_id) DO UPDATE SET
+                author_name=excluded.author_name, rating=excluded.rating,
+                comment=excluded.comment, updated_at=excluded.updated_at
+            """,
+            (product_id, int(telegram_user_id), author_name.strip()[:80] or "Mijoz",
+             int(rating), comment.strip()[:1000], now, now),
+        )
+        row = conn.execute(
+            "SELECT * FROM reviews WHERE product_id = ? AND telegram_user_id = ?",
+            (product_id, int(telegram_user_id)),
+        ).fetchone()
+    return _parse_review(row)
+
+
+def delete_review(
+    review_id: int, *, actor_name: str, actor_role: str, actor_telegram_id: Optional[int] = None
+) -> bool:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT r.*, p.title FROM reviews r LEFT JOIN products p ON p.id = r.product_id WHERE r.id = ?",
+            (review_id,),
+        ).fetchone()
+        if not row:
+            return False
+        conn.execute("DELETE FROM reviews WHERE id = ?", (review_id,))
+        record_audit(
+            conn,
+            actor_name=actor_name,
+            actor_role=actor_role,
+            actor_telegram_id=actor_telegram_id,
+            action="REVIEW_DELETE",
+            entity_type="review",
+            entity_id=review_id,
+            entity_title=f"Sharh: {row['title'] or row['product_id']} ({row['author_name']})",
+            details={"rating": row["rating"], "comment": (row["comment"] or "")[:200]},
+        )
+    return True
 
 
 # ==================== STAFF (RBAC) ====================

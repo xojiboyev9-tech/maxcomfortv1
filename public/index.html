@@ -883,6 +883,50 @@
     .status-Bekor { background: var(--danger-bg); color: var(--danger); }
 
     /* ===== ORDER CARD ===== */
+    /* ---- Reviews, rating stars, related products, order timeline ---- */
+    .pd-extras { padding: 0 22px 24px; display: flex; flex-direction: column; gap: 24px; }
+    .pd-section-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stars { color: #F5A524; letter-spacing: 1px; white-space: nowrap; }
+    .stars .off { color: #D9DCE3; }
+    .rating-inline { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+    .rating-summary { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+    .rating-big { font-size: 34px; font-weight: 800; color: var(--navy); line-height: 1; text-align: center; }
+    .rating-bars { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--ink-secondary); }
+    .rating-bar { display: grid; grid-template-columns: 14px 1fr 22px; gap: 6px; align-items: center; }
+    .rating-bar-track { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .rating-bar-fill { height: 100%; background: #F5A524; border-radius: 99px; }
+    .review-item { padding: 12px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+    .review-item:first-of-type { border-top: none; }
+    .review-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .review-form { border: 1px dashed var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .star-picker { display: flex; gap: 4px; }
+    .star-picker button { font-size: 26px; line-height: 1; color: #D9DCE3; padding: 2px; }
+    .star-picker button.on { color: #F5A524; }
+    .related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 720px) { .related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .related-card { text-align: left; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+    .related-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(10,29,61,.08); }
+    .related-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: var(--surface); display: block; }
+    .related-card div { padding: 8px 10px 10px; font-size: 12.5px; }
+    .related-card strong { display: block; font-size: 13px; line-height: 1.25; margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .timeline { list-style: none; margin: 10px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 0; }
+    .timeline li { position: relative; padding: 0 0 12px 22px; font-size: 12.5px; color: var(--ink-secondary); }
+    .timeline li::before { content: ""; position: absolute; left: 4px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--navy); }
+    .timeline li::after { content: ""; position: absolute; left: 8px; top: 15px; bottom: 0; width: 1px; background: var(--border); }
+    .timeline li:last-child { padding-bottom: 0; }
+    .timeline li:last-child::after { display: none; }
+    .timeline li.cancelled::before { background: var(--danger); }
+    .timeline li.done::before { background: var(--success); }
+    .timeline strong { color: var(--ink); }
+    .progress-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 10px 0 2px; }
+    .progress-steps span { height: 5px; border-radius: 99px; background: var(--border); }
+    .progress-steps span.on { background: var(--navy); }
+    .progress-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 10.5px; color: var(--ink-muted); }
+    .promo-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .promo-table th, .promo-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .promo-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); }
+    .promo-code-chip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; background: var(--navy-soft); color: var(--navy); padding: 3px 8px; border-radius: 6px; }
+
     .order-card {
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -1306,6 +1350,7 @@
         <button type="button" class="close-btn" data-close="productModalOverlay" aria-label="Yopish">✕</button>
       </div>
       <div class="pd-layout" id="productModalBody"></div>
+      <div class="pd-extras" id="pdExtras"></div>
     </div>
   </div>
 
@@ -1604,6 +1649,23 @@
         return Math.round(Number(val || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m";
       }
 
+      function starsHtml(rating) {
+        const r = Math.round(Number(rating) || 0);
+        return `<span class="stars" aria-label="${r} / 5">${"★".repeat(r)}<span class="off">${"★".repeat(5 - r)}</span></span>`;
+      }
+
+      function promoLabel(promo) {
+        if (!promo || !promo.valid) return "";
+        return promo.kind === "fixed" ? `-${formatUZS(promo.value)}` : `-${promo.discount_percent || promo.value}%`;
+      }
+
+      function promoDiscountFor(promo, subtotal) {
+        if (!promo || !promo.valid) return 0;
+        if (promo.min_subtotal && subtotal < promo.min_subtotal) return 0;
+        if (promo.kind === "fixed") return Math.min(subtotal, Number(promo.value || 0));
+        return Math.round((subtotal * Number(promo.discount_percent || promo.value || 0)) / 100);
+      }
+
       function toast(msg, type = "") {
         const el = document.createElement("div");
         el.className = "toast" + (type ? " " + type : "");
@@ -1814,6 +1876,7 @@
                   <span class="product-cat">${esc(p.category)}</span>
                   <h3 class="product-title">${esc(p.title)}</h3>
                   <span class="product-sub">${esc(p.color || p.subtitle)}</span>
+                  ${p.review_count ? `<span class="rating-inline">${starsHtml(p.rating_avg)} ${p.rating_avg} (${p.review_count})</span>` : ""}
                   <div class="product-price-row">
                     <span class="product-price">${formatUZS(p.price)}</span>
                     ${p.old_price && p.old_price > p.price ? `<span class="product-old-price">${formatUZS(p.old_price)}</span>` : ""}
@@ -1839,6 +1902,7 @@
         let selectedSize = firstAvailable;
 
         const wished = state.wishlist.includes(p.id);
+        state.openProductId = p.id;
         $("pdHeaderTitle").textContent = p.category;
         $("productModalBody").innerHTML = `
           <div class="pd-media">
@@ -1859,6 +1923,7 @@
               ${p.badge ? `<span class="role-chip role-chip-super" style="margin-bottom:8px;">${esc(p.badge)}</span>` : ""}
               <h2 id="pdTitle" style="font-size:22px;font-weight:800;line-height:1.2;margin-bottom:4px;">${esc(p.title)}</h2>
               <div style="font-size:14px;color:var(--ink-secondary);">${esc(p.subtitle)}${p.color ? " • " + esc(p.color) : ""}</div>
+              ${p.review_count ? `<a href="#pdReviews" class="rating-inline" style="font-size:13px;">${starsHtml(p.rating_avg)} <strong>${p.rating_avg}</strong> • ${p.review_count} ta sharh</a>` : ""}
             </div>
 
             <div class="product-price-row" style="margin:0;">
@@ -1937,6 +2002,163 @@
         });
 
         openOverlay("productModalOverlay");
+        $("productModalOverlay").querySelector(".modal").scrollTop = 0;
+        loadProductExtras(p.id);
+      }
+
+      // ==================== REVIEWS & RELATED PRODUCTS ====================
+      async function loadProductExtras(productId) {
+        const box = $("pdExtras");
+        box.innerHTML = `<p style="color:var(--ink-muted);font-size:13px;">Sharhlar yuklanmoqda...</p>`;
+        try {
+          const [rev, rel] = await Promise.all([
+            api(`/api/products/${productId}/reviews`),
+            api(`/api/products/${productId}/related`),
+          ]);
+          if (state.openProductId !== productId) return; // user already opened another product
+          renderProductExtras(productId, rev, rel.products || []);
+        } catch (err) {
+          box.innerHTML = "";
+        }
+      }
+
+      function renderProductExtras(productId, rev, related) {
+        const box = $("pdExtras");
+        const sum = rev.summary || { average: 0, count: 0, distribution: {} };
+        const isSuper = state.actor.role === "super_admin";
+        const mine = rev.my_review;
+        let pickRating = mine ? mine.rating : 5;
+
+        let formHtml = "";
+        if (rev.can_review) {
+          formHtml = `
+            <form class="review-form" id="reviewForm">
+              <strong style="font-size:13.5px;">${mine ? "Sharhingizni tahrirlash" : "Mahsulotni baholang"}</strong>
+              <div class="star-picker" id="starPicker">
+                ${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}" aria-label="${n} yulduz" class="${n <= pickRating ? "on" : ""}">★</button>`).join("")}
+              </div>
+              <textarea class="input" id="reviewComment" rows="3" maxlength="1000" placeholder="Taassurotlaringiz: o‘lcham, sifat, qulaylik..." style="height:auto;padding:10px 12px;">${esc(mine ? mine.comment : "")}</textarea>
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">${mine ? "Yangilash" : "Sharh qoldirish"}</button>
+            </form>`;
+        } else if (!tgInitData) {
+          formHtml = `<p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:10px;">Sharh qoldirish uchun do‘konni Telegram orqali oching va mahsulotni xarid qiling.</p>`;
+        } else {
+          formHtml = `<p style="font-size:12.5px;color:var(--ink-muted);margin-bottom:10px;">Buyurtmangiz yetkazilgach, bu mahsulotga sharh qoldira olasiz.</p>`;
+        }
+
+        const reviewsHtml = (rev.reviews || []).length
+          ? rev.reviews
+              .map(
+                (r) => `
+                  <div class="review-item">
+                    <div class="review-head">
+                      <span><strong>${esc(r.author_name)}</strong> <span style="color:var(--ink-muted);font-size:12px;">• ${esc((r.updated_at || "").slice(0, 10))}</span></span>
+                      <span style="display:flex;align-items:center;gap:8px;">${starsHtml(r.rating)}
+                        ${isSuper ? `<button type="button" class="btn btn-outline btn-sm" style="height:26px;padding:0 8px;font-size:11px;" data-del-review="${r.id}">O‘chirish</button>` : ""}
+                      </span>
+                    </div>
+                    ${r.comment ? `<div style="color:var(--ink-secondary);line-height:1.5;">${esc(r.comment)}</div>` : ""}
+                  </div>`
+              )
+              .join("")
+          : `<p style="font-size:13px;color:var(--ink-secondary);">Hali sharhlar yo‘q. Birinchi bo‘lib baholang!</p>`;
+
+        const dist = sum.distribution || {};
+        const summaryHtml = sum.count
+          ? `
+            <div class="rating-summary">
+              <div><div class="rating-big">${sum.average}</div>${starsHtml(sum.average)}<div style="font-size:11.5px;color:var(--ink-muted);text-align:center;">${sum.count} ta sharh</div></div>
+              <div class="rating-bars">
+                ${[5, 4, 3, 2, 1]
+                  .map((n) => {
+                    const c = Number(dist[String(n)] || 0);
+                    const w = sum.count ? Math.round((c / sum.count) * 100) : 0;
+                    return `<div class="rating-bar"><span>${n}★</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:${w}%"></div></div><span>${c}</span></div>`;
+                  })
+                  .join("")}
+              </div>
+            </div>`
+          : "";
+
+        const relatedHtml = related.length
+          ? `
+            <section>
+              <div class="pd-section-title">Sizga yoqishi mumkin</div>
+              <div class="related-grid">
+                ${related
+                  .map(
+                    (rp) => `
+                      <button type="button" class="related-card" data-related-id="${rp.id}">
+                        <img src="${esc(rp.image_url)}" alt="${esc(rp.title)}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'" />
+                        <div><strong>${esc(rp.title)}</strong>
+                          ${rp.review_count ? `<span class="rating-inline">${starsHtml(rp.rating_avg)} ${rp.rating_avg}</span><br/>` : ""}
+                          <span style="font-weight:700;color:var(--navy);">${formatUZS(rp.price)}</span></div>
+                      </button>`
+                  )
+                  .join("")}
+              </div>
+            </section>`
+          : "";
+
+        box.innerHTML = `
+          <section id="pdReviews">
+            <div class="pd-section-title"><span>Sharhlar va baholar</span>${sum.count ? `<span style="font-size:13px;font-weight:600;color:var(--ink-secondary);">${starsHtml(sum.average)} ${sum.average}</span>` : ""}</div>
+            ${summaryHtml}
+            ${formHtml}
+            <div>${reviewsHtml}</div>
+          </section>
+          ${relatedHtml}
+        `;
+
+        const picker = $("starPicker");
+        if (picker) {
+          picker.querySelectorAll("[data-star]").forEach((btn) =>
+            btn.addEventListener("click", () => {
+              pickRating = Number(btn.dataset.star);
+              picker.querySelectorAll("[data-star]").forEach((b) => b.classList.toggle("on", Number(b.dataset.star) <= pickRating));
+            })
+          );
+          $("reviewForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+              await api(`/api/products/${productId}/reviews`, {
+                method: "POST",
+                body: JSON.stringify({ rating: pickRating, comment: $("reviewComment").value.trim() }),
+              });
+              toast("Rahmat! Sharhingiz saqlandi.", "success");
+              await refreshProductRatings();
+              loadProductExtras(productId);
+            } catch (err) {
+              toast(err.message, "error");
+            }
+          });
+        }
+
+        box.querySelectorAll("[data-del-review]").forEach((btn) =>
+          btn.addEventListener("click", async () => {
+            if (!confirm("Ushbu sharhni o‘chirasizmi?")) return;
+            try {
+              await api(`/api/admin/reviews/${btn.dataset.delReview}`, { method: "DELETE" });
+              toast("Sharh o‘chirildi", "success");
+              await refreshProductRatings();
+              loadProductExtras(productId);
+            } catch (err) {
+              toast(err.message, "error");
+            }
+          })
+        );
+
+        box.querySelectorAll("[data-related-id]").forEach((btn) =>
+          btn.addEventListener("click", () => openProductDetail(Number(btn.dataset.relatedId)))
+        );
+      }
+
+      async function refreshProductRatings() {
+        try {
+          const res = await api("/api/products");
+          state.products = res.products || state.products;
+          applyCatalogFilters();
+        } catch (_) {}
       }
 
       // ==================== WISHLIST ====================
@@ -2027,9 +2249,7 @@
 
       function getCartTotals() {
         const subtotal = state.cart.reduce((sum, it) => sum + it.price * it.qty, 0);
-        const discount = state.promo.valid
-          ? Math.round((subtotal * Number(state.promo.discount_percent || 10)) / 100)
-          : 0;
+        const discount = promoDiscountFor(state.promo, subtotal);
         const afterDiscount = Math.max(0, subtotal - discount);
         const freeThreshold = Number(state.settings.free_delivery_threshold || 1000000);
         const deliveryFee =
@@ -2045,7 +2265,7 @@
       function recalcPromo() {
         if (state.promo.valid) {
           const subtotal = state.cart.reduce((sum, it) => sum + it.price * it.qty, 0);
-          state.promo.discount_amount = Math.round((subtotal * state.promo.discount_percent) / 100);
+          state.promo.discount_amount = promoDiscountFor(state.promo, subtotal);
         }
       }
 
@@ -2210,7 +2430,11 @@
               <button type="button" class="btn btn-primary btn-sm" style="height:42px;" id="applyPromoBtn">Qo‘llash</button>
             </div>
             <div id="promoMsg" style="font-size:12.5px;margin-top:6px;color:${state.promo.valid ? "var(--success)" : "var(--ink-secondary)"};">
-              ${state.promo.valid ? `✓ ${esc(state.promo.code)} faol (-${state.promo.discount_percent}% chegirma)` : "10% chegirma uchun MAX10 kodini kiriting"}
+              ${state.promo.valid
+                ? (getCartTotals().discount > 0
+                    ? `✓ ${esc(state.promo.code)} faol (${esc(promoLabel(state.promo))} chegirma)`
+                    : `${esc(state.promo.code)} faqat ${formatUZS(state.promo.min_subtotal)} dan yuqori xaridlarga amal qiladi`)
+                : "Chegirma uchun promokodni kiriting"}
             </div>
           </div>
         `;
@@ -2376,17 +2600,60 @@
                   <div style="font-size:13.5px;margin-bottom:8px;">
                     ${o.items.map((it) => `<div>• ${esc(it.title)} (<strong>${esc(it.size)}</strong>) × ${it.qty} — ${formatUZS(it.price * it.qty)}</div>`).join("")}
                   </div>
+                  ${orderProgressHtml(o)}
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;">
                     <span style="color:var(--ink-secondary);">To‘lov: <strong>${esc(o.payment_method)}</strong>${o.promo_code ? ` • Promokod: <strong>${esc(o.promo_code)}</strong>` : ""}</span>
                     <strong style="color:var(--navy);font-size:15px;">${formatUZS(o.total_amount)}</strong>
                   </div>
+                  ${o.can_cancel ? `<div style="margin-top:10px;text-align:right;"><button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);" data-cancel-order="${esc(o.order_code)}" data-cancel-phone="${esc(o.customer_phone)}">Buyurtmani bekor qilish</button></div>` : ""}
                 </div>
               `;
             })
             .join("");
+
+          container.querySelectorAll("[data-cancel-order]").forEach((btn) =>
+            btn.addEventListener("click", async () => {
+              const code = btn.dataset.cancelOrder;
+              const reason = prompt(`${code} buyurtmasini bekor qilasizmi?\nSababini yozing (ixtiyoriy):`, "");
+              if (reason === null) return;
+              btn.disabled = true;
+              try {
+                await api(`/api/orders/${encodeURIComponent(code)}/cancel`, {
+                  method: "POST",
+                  body: JSON.stringify({ phone: btn.dataset.cancelPhone || "", reason }),
+                });
+                toast(`${code} bekor qilindi`, "success");
+                await refreshProductRatings();
+                openMyOrders(phoneQuery, codeQuery);
+              } catch (err) {
+                toast(err.message, "error");
+                btn.disabled = false;
+              }
+            })
+          );
         } catch (err) {
           container.innerHTML = `<p style="color:var(--danger);text-align:center;">${esc(err.message)}</p>`;
         }
+      }
+
+      function orderProgressHtml(o) {
+        const steps = ["Yangi", "Tasdiqlandi", "Yetkazilmoqda", "Yakunlandi"];
+        const timeline = o.timeline || [];
+        const cancelled = o.status === "Bekor qilindi";
+        const idx = steps.indexOf(o.status);
+        const bar = cancelled
+          ? ""
+          : `<div class="progress-steps">${steps.map((_, i) => `<span class="${i <= idx ? "on" : ""}"></span>`).join("")}</div>
+             <div class="progress-labels">${steps.map((st) => `<span>${esc(st)}</span>`).join("")}</div>`;
+        const items = timeline
+          .slice()
+          .reverse()
+          .map((e) => {
+            const cls = e.status === "Bekor qilindi" ? "cancelled" : e.status === "Yakunlandi" ? "done" : "";
+            return `<li class="${cls}"><strong>${esc(e.status)}</strong> • ${esc(e.created_at)}${e.note ? `<br/>${esc(e.note)}` : ""}</li>`;
+          })
+          .join("");
+        return `${bar}<details style="margin:8px 0;"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy);">Buyurtma tarixi (${timeline.length})</summary><ul class="timeline">${items}</ul></details>`;
       }
 
       // ==================== INTERNAL ADMIN / STAFF PANEL (STRICT RBAC) ====================
@@ -2429,6 +2696,7 @@
               { id: "stats", label: "📊 Statistika & Audit" },
               { id: "products", label: "👟 Mahsulotlar" },
               { id: "orders", label: "📦 Buyurtmalar" },
+              { id: "promos", label: "🎟 Promokodlar" },
               { id: "staff", label: "🧑‍💼 Xodimlar" },
               { id: "settings", label: "⚙️ Sozlamalar" },
             ]
@@ -2480,6 +2748,10 @@
             const res = await api("/api/admin/orders" + q);
             state.adminData.orders = res.orders || [];
             renderAdminOrdersTab();
+          } else if (state.adminTab === "promos") {
+            const res = await api("/api/admin/promos");
+            state.adminData.promos = res.promos || [];
+            renderAdminPromosTab();
           } else if (state.adminTab === "staff") {
             const res = await api("/api/admin/staff");
             state.adminData.staff = res.staff || [];
@@ -2505,6 +2777,10 @@
           STAFF_REMOVE: "Xodim o‘chirildi",
           SETTINGS_UPDATE: "Sozlamalar",
           STORE_RESET: "Tizim reset",
+          PROMO_CREATE: "Promokod qo‘shildi",
+          PROMO_UPDATE: "Promokod tahrirlandi",
+          PROMO_DELETE: "Promokod o‘chirildi",
+          REVIEW_DELETE: "Sharh o‘chirildi",
         };
         return map[action] || action;
       }
@@ -2525,6 +2801,12 @@
         }
         if (log.action === "ORDER_STATUS") {
           return `${d.old_status || ""} → ${d.new_status || ""}`;
+        }
+        if (log.action === "PROMO_CREATE" || log.action === "PROMO_UPDATE") {
+          return `${d.kind === "fixed" ? formatUZS(d.value || 0) : (d.value || 0) + "%"}${d.min_subtotal ? ` • min ${formatUZS(d.min_subtotal)}` : ""}${d.max_uses ? ` • limit ${d.max_uses}` : ""}${d.expires_at ? ` • ${d.expires_at} gacha` : ""}`;
+        }
+        if (log.action === "REVIEW_DELETE") {
+          return `${d.rating || "?"}★ ${d.comment || ""}`;
         }
         if (d.summary) return d.summary;
         if (d.telegram_id) return `Telegram ID: ${d.telegram_id}`;
@@ -2890,6 +3172,7 @@
                               ${o.items.map((it) => `<div>• ${esc(it.title)} (${esc(it.size)}) × ${it.qty} — ${formatUZS(it.price * it.qty)}</div>`).join("")}
                             </div>
                           </div>
+                          ${orderProgressHtml(o)}
                           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;">
                             <span>To‘lov: <strong>${esc(o.payment_method)}</strong>${o.promo_code ? ` • Promokod: <strong>${esc(o.promo_code)}</strong> (-${formatUZS(o.discount_amount)})` : ""}</span>
                             <strong style="color:var(--navy);font-size:15px;">Jami: ${formatUZS(o.total_amount)}</strong>
@@ -2929,6 +3212,147 @@
             } catch (err) {
               toast(err.message, "error");
               loadAndRenderAdminTab();
+            }
+          })
+        );
+      }
+
+      // ---- PROMOKODLAR (SUPER ADMIN ONLY) ----
+      function renderAdminPromosTab(editing = null) {
+        const promos = state.adminData.promos || [];
+        const e = editing || { code: "", kind: "percent", value: 10, min_subtotal: 0, max_uses: 0, expires_at: "", is_active: true };
+        const today = new Date().toISOString().slice(0, 10);
+        const statusOf = (p) => {
+          if (!p.is_active) return `<span class="status-pill status-Bekor">O‘chirilgan</span>`;
+          if (p.expires_at && p.expires_at < today) return `<span class="status-pill status-Bekor">Muddati o‘tgan</span>`;
+          if (p.max_uses && p.used_count >= p.max_uses) return `<span class="status-pill status-Yetkazilmoqda">Limit tugagan</span>`;
+          return `<span class="status-pill status-Yakunlandi">Faol</span>`;
+        };
+        $("adminTabContent").innerHTML = `
+          <div class="panel-card">
+            <div class="panel-card-head"><h3 class="panel-card-title">${editing ? `«${esc(e.code)}» ni tahrirlash` : "Yangi promokod"}</h3></div>
+            <form id="promoForm" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="pfCode">Kod</label>
+                  <input class="input" id="pfCode" required minlength="3" maxlength="30" value="${esc(e.code)}" placeholder="YOZ2027" style="text-transform:uppercase;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pfKind">Chegirma turi</label>
+                  <select class="select" id="pfKind">
+                    <option value="percent" ${e.kind === "percent" ? "selected" : ""}>Foiz (%)</option>
+                    <option value="fixed" ${e.kind === "fixed" ? "selected" : ""}>Qat’iy summa (so‘m)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="pfValue" id="pfValueLabel">${e.kind === "fixed" ? "Chegirma summasi (so‘m)" : "Chegirma (%)"}</label>
+                  <input type="number" class="input" id="pfValue" required min="1" value="${esc(e.value)}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pfMin">Minimal xarid summasi (so‘m, 0 = cheklovsiz)</label>
+                  <input type="number" class="input" id="pfMin" min="0" step="1000" value="${esc(e.min_subtotal)}" />
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="form-group">
+                  <label class="form-label" for="pfMax">Foydalanish limiti (0 = cheksiz)</label>
+                  <input type="number" class="input" id="pfMax" min="0" value="${esc(e.max_uses)}" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pfExp">Amal qilish muddati (oxirgi kun, ixtiyoriy)</label>
+                  <input type="date" class="input" id="pfExp" value="${esc(e.expires_at)}" />
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;">
+                <input type="checkbox" id="pfActive" ${e.is_active ? "checked" : ""} /> Faol
+              </label>
+              <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn btn-primary btn-sm">${editing ? "Saqlash" : "Qo‘shish"}</button>
+                ${editing ? `<button type="button" class="btn btn-outline btn-sm" id="pfCancel">Bekor qilish</button>` : ""}
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head"><h3 class="panel-card-title">Promokodlar (${promos.length})</h3></div>
+            <p style="font-size:12.5px;color:var(--ink-muted);margin:-4px 0 10px;">Banner va e’londagi asosiy promokod «Sozlamalar» bo‘limida tanlanadi va shu ro‘yxatda avtomatik yangilanadi.</p>
+            ${
+              promos.length
+                ? `<div style="overflow-x:auto;"><table class="promo-table">
+                    <thead><tr><th>Kod</th><th>Chegirma</th><th>Shartlar</th><th>Ishlatilgan</th><th>Holat</th><th></th></tr></thead>
+                    <tbody>
+                      ${promos
+                        .map(
+                          (p) => `<tr>
+                            <td><span class="promo-code-chip">${esc(p.code)}</span></td>
+                            <td><strong>${p.kind === "fixed" ? formatUZS(p.value) : p.value + "%"}</strong></td>
+                            <td style="color:var(--ink-secondary);font-size:12px;">
+                              ${p.min_subtotal ? `≥ ${formatUZS(p.min_subtotal)}<br/>` : ""}
+                              ${p.expires_at ? `${esc(p.expires_at)} gacha` : "Muddatsiz"}
+                            </td>
+                            <td>${p.used_count}${p.max_uses ? ` / ${p.max_uses}` : ""}</td>
+                            <td>${statusOf(p)}</td>
+                            <td style="white-space:nowrap;text-align:right;">
+                              <button type="button" class="btn btn-outline btn-sm" data-edit-promo="${p.id}">Tahrirlash</button>
+                              <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);" data-del-promo="${p.id}">O‘chirish</button>
+                            </td>
+                          </tr>`
+                        )
+                        .join("")}
+                    </tbody>
+                  </table></div>`
+                : `<div class="empty-state" style="padding:28px;"><h3>Promokodlar yo‘q</h3></div>`
+            }
+          </div>
+        `;
+
+        $("pfKind").addEventListener("change", () => {
+          $("pfValueLabel").textContent = $("pfKind").value === "fixed" ? "Chegirma summasi (so‘m)" : "Chegirma (%)";
+        });
+        if ($("pfCancel")) $("pfCancel").addEventListener("click", () => renderAdminPromosTab());
+
+        $("promoForm").addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const body = {
+            code: $("pfCode").value.trim().toUpperCase(),
+            kind: $("pfKind").value,
+            value: Number($("pfValue").value || 0),
+            min_subtotal: Number($("pfMin").value || 0),
+            max_uses: Number($("pfMax").value || 0),
+            expires_at: $("pfExp").value || "",
+            is_active: $("pfActive").checked,
+          };
+          try {
+            await api(editing ? `/api/admin/promos/${editing.id}` : "/api/admin/promos", {
+              method: editing ? "PUT" : "POST",
+              body: JSON.stringify(body),
+            });
+            toast(editing ? "Promokod yangilandi" : `${body.code} promokodi qo‘shildi`, "success");
+            loadAndRenderAdminTab();
+          } catch (err) {
+            toast(err.message, "error");
+          }
+        });
+
+        $("adminTabContent").querySelectorAll("[data-edit-promo]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            const promo = promos.find((p) => p.id === Number(btn.dataset.editPromo));
+            if (promo) renderAdminPromosTab(promo);
+            $("adminTabContent").scrollIntoView({ behavior: "smooth", block: "start" });
+          })
+        );
+        $("adminTabContent").querySelectorAll("[data-del-promo]").forEach((btn) =>
+          btn.addEventListener("click", async () => {
+            const promo = promos.find((p) => p.id === Number(btn.dataset.delPromo));
+            if (!promo || !confirm(`${promo.code} promokodini o‘chirasizmi?`)) return;
+            try {
+              await api(`/api/admin/promos/${promo.id}`, { method: "DELETE" });
+              toast("Promokod o‘chirildi", "success");
+              loadAndRenderAdminTab();
+            } catch (err) {
+              toast(err.message, "error");
             }
           })
         );
@@ -3087,7 +3511,7 @@
 
               <div class="two-col">
                 <div class="form-group">
-                  <label class="form-label" for="setPromoCode">Promokod</label>
+                  <label class="form-label" for="setPromoCode">Banner promokodi (boshqalari «Promokodlar» bo‘limida)</label>
                   <input type="text" class="input" id="setPromoCode" value="${esc(s.promo_code || "MAX10")}" />
                 </div>
                 <div class="form-group">
@@ -3105,6 +3529,11 @@
                   <label class="form-label" for="setFreeThreshold">Bepul yetkazish chegarasi (so‘m)</label>
                   <input type="number" class="input" id="setFreeThreshold" value="${esc(s.free_delivery_threshold || "1000000")}" min="0" step="50000" />
                 </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setLowStock">«Kam qoldi» ogohlantirishi: o‘lcham qoldig‘i shu songa tushganda Telegram xabari</label>
+                <input type="number" class="input" id="setLowStock" value="${esc(s.low_stock_threshold || "2")}" min="0" max="50" style="max-width:160px;" />
               </div>
 
               <div class="two-col">
@@ -3183,6 +3612,7 @@
                   promo_code: $("setPromoCode").value.trim().toUpperCase(),
                   promo_discount_percent: $("setPromoPct").value,
                   delivery_fee: $("setDeliveryFee").value,
+                  low_stock_threshold: $("setLowStock").value,
                   free_delivery_threshold: $("setFreeThreshold").value,
                   contact_phone: $("setPhone").value,
                   contact_telegram: $("setTelegram").value,

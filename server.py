@@ -156,6 +156,8 @@ class Actor:
             "can_manage_staff": is_super,
             "can_manage_settings": is_super,
             "can_reset_store": is_super,
+            "can_manage_promos": is_super,
+            "can_moderate_reviews": is_super,
         }
 
 
@@ -458,6 +460,31 @@ async def notify_order_created(order: Dict[str, Any]) -> None:
         await asyncio.gather(*(send_telegram_message(aid, admin_msg) for aid in admin_ids))
 
 
+async def notify_low_stock(alerts: List[Dict[str, Any]]) -> None:
+    if not alerts:
+        return
+    lines = [
+        f"• {_h(a['title'])} — o‘lcham <b>{_h(a['size'])}</b>: {a['left']} dona qoldi"
+        for a in alerts
+    ]
+    text = "⚠️ <b>Omborda kam qoldi</b>\n\n" + "\n".join(lines) + "\n\nAdmin panelda qoldiqni to‘ldiring."
+    admin_ids = sorted(get_admin_ids())
+    if admin_ids:
+        await asyncio.gather(*(send_telegram_message(aid, text) for aid in admin_ids))
+
+
+async def notify_customer_cancelled(order: Dict[str, Any]) -> None:
+    text = (
+        f"❌ <b>Mijoz buyurtmani bekor qildi — {_h(order['order_code'])}</b>\n\n"
+        f"👤 {_h(order['customer_name'])} • {_h(order['customer_phone'])}\n"
+        f"💰 {_format_uzs(order['total_amount'])}\n"
+        f"📦 Qoldiq omborga qaytarildi."
+    )
+    admin_ids = sorted(get_admin_ids())
+    if admin_ids:
+        await asyncio.gather(*(send_telegram_message(aid, text) for aid in admin_ids))
+
+
 async def notify_order_status_changed(order: Dict[str, Any], old_status: str) -> bool:
     if not order.get("telegram_user_id"):
         return False
@@ -535,6 +562,26 @@ class StaffCreatePayload(BaseModel):
 
 class SettingsUpdatePayload(BaseModel):
     settings: Dict[str, Any]
+
+
+class CancelOrderPayload(BaseModel):
+    phone: str = Field(default="", max_length=32)
+    reason: str = Field(default="", max_length=200)
+
+
+class ReviewPayload(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(default="", max_length=1000)
+
+
+class PromoPayload(BaseModel):
+    code: str = Field(min_length=3, max_length=30)
+    kind: str = Field(default="percent")
+    value: int = Field(gt=0)
+    min_subtotal: int = Field(default=0, ge=0)
+    max_uses: int = Field(default=0, ge=0)
+    expires_at: str = Field(default="", max_length=10)
+    is_active: bool = True
 
 
 class ResetStorePayload(BaseModel):
@@ -627,6 +674,62 @@ def api_get_product(product_id: int):
     return {"product": product}
 
 
+@app.get("/api/products/{product_id}/related")
+def api_related_products(product_id: int):
+    return {"products": db.list_related_products(product_id)}
+
+
+@app.get("/api/products/{product_id}/reviews")
+def api_product_reviews(product_id: int, actor: Actor = Depends(get_optional_actor)):
+    data = db.list_reviews(product_id)
+    my_review = None
+    can_review = False
+    if actor.telegram_id is not None:
+        my_review = next(
+            (r for r in data["reviews"] if r["telegram_user_id"] == actor.telegram_id), None
+        )
+        can_review = db.has_purchased_product(actor.telegram_id, product_id)
+    # Telegram ID raqamlari ommaga ko‘rsatilmaydi
+    for r in data["reviews"]:
+        r.pop("telegram_user_id", None)
+    if my_review:
+        my_review = {k: v for k, v in my_review.items() if k != "telegram_user_id"}
+    return {**data, "can_review": can_review, "my_review": my_review}
+
+
+@app.post("/api/products/{product_id}/reviews", status_code=status.HTTP_201_CREATED)
+def api_add_review(
+    product_id: int,
+    payload: ReviewPayload,
+    x_telegram_init_data: Optional[str] = Header(default=None, alias="X-Telegram-Init-Data"),
+):
+    actor = resolve_actor(None, x_telegram_init_data, strict=True)
+    if actor.telegram_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sharh qoldirish uchun do‘konni Telegram orqali oching",
+        )
+    if not db.has_purchased_product(actor.telegram_id, product_id):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Sharhni faqat ushbu mahsulotni sotib olgan (yetkazilgan) mijozlar qoldira oladi",
+        )
+    try:
+        review = db.upsert_review(
+            product_id=product_id,
+            telegram_user_id=actor.telegram_id,
+            author_name=actor.name,
+            rating=payload.rating,
+            comment=payload.comment,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    review.pop("telegram_user_id", None)
+    return {"review": review}
+
+
 @app.post("/api/promo/validate")
 def api_validate_promo(payload: PromoValidateRequest):
     return db.validate_promo_code(payload.code, payload.subtotal)
@@ -653,8 +756,12 @@ async def api_create_order(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    low_stock = order.pop("low_stock_alerts", [])
+    db.attach_timelines([order])
     # Telegram xabarlari javobni sekinlashtirmasligi uchun fon rejimida yuboriladi
     background_tasks.add_task(notify_order_created, order)
+    if low_stock:
+        background_tasks.add_task(notify_low_stock, low_stock)
     return {"order": order}
 
 
@@ -672,7 +779,30 @@ def api_my_orders(
         order_codes=code_list,
         phone=phone,
     )
-    return {"orders": orders}
+    return {"orders": db.attach_timelines(orders)}
+
+
+@app.post("/api/orders/{order_code}/cancel")
+async def api_cancel_my_order(
+    order_code: str,
+    payload: CancelOrderPayload,
+    background_tasks: BackgroundTasks,
+    actor: Actor = Depends(get_optional_actor),
+):
+    try:
+        order = db.cancel_order_by_customer(
+            order_code,
+            telegram_user_id=actor.telegram_id,
+            phone=payload.phone,
+            reason=payload.reason,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not order:
+        # Egasi bo‘lmagan odamga buyurtma mavjudligini ham oshkor qilmaymiz
+        raise HTTPException(status_code=404, detail="Buyurtma topilmadi")
+    background_tasks.add_task(notify_customer_cancelled, order)
+    return {"order": db.attach_timelines([order])[0]}
 
 
 # -------------------- Auth Endpoints --------------------
@@ -860,7 +990,7 @@ def api_admin_list_orders(
     q: str = Query(default=""),
     _actor: Actor = Depends(require_super_admin),
 ):
-    return {"orders": db.list_orders(status=order_status, q=q)}
+    return {"orders": db.attach_timelines(db.list_orders(status=order_status, q=q))}
 
 
 @app.patch("/api/admin/orders/{order_id}/status")
@@ -929,6 +1059,62 @@ def api_admin_remove_staff(
     )
     if not removed:
         raise HTTPException(status_code=404, detail="Xodim topilmadi")
+    return {"ok": True}
+
+
+@app.get("/api/admin/promos")
+def api_admin_list_promos(_actor: Actor = Depends(require_super_admin)):
+    return {"promos": db.list_promo_codes()}
+
+
+@app.post("/api/admin/promos", status_code=status.HTTP_201_CREATED)
+def api_admin_create_promo(payload: PromoPayload, actor: Actor = Depends(require_super_admin)):
+    try:
+        promo = db.save_promo_code(
+            payload.model_dump(),
+            actor_name=actor.name,
+            actor_role=actor.role,
+            actor_telegram_id=actor.telegram_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"promo": promo}
+
+
+@app.put("/api/admin/promos/{promo_id}")
+def api_admin_update_promo(
+    promo_id: int, payload: PromoPayload, actor: Actor = Depends(require_super_admin)
+):
+    try:
+        promo = db.save_promo_code(
+            payload.model_dump(),
+            promo_id=promo_id,
+            actor_name=actor.name,
+            actor_role=actor.role,
+            actor_telegram_id=actor.telegram_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not promo:
+        raise HTTPException(status_code=404, detail="Promokod topilmadi")
+    return {"promo": promo}
+
+
+@app.delete("/api/admin/promos/{promo_id}")
+def api_admin_delete_promo(promo_id: int, actor: Actor = Depends(require_super_admin)):
+    if not db.delete_promo_code(
+        promo_id, actor_name=actor.name, actor_role=actor.role, actor_telegram_id=actor.telegram_id
+    ):
+        raise HTTPException(status_code=404, detail="Promokod topilmadi")
+    return {"ok": True}
+
+
+@app.delete("/api/admin/reviews/{review_id}")
+def api_admin_delete_review(review_id: int, actor: Actor = Depends(require_super_admin)):
+    if not db.delete_review(
+        review_id, actor_name=actor.name, actor_role=actor.role, actor_telegram_id=actor.telegram_id
+    ):
+        raise HTTPException(status_code=404, detail="Sharh topilmadi")
     return {"ok": True}
 
 
